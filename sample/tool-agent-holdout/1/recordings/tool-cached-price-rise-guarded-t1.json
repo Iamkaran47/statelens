@@ -1,0 +1,949 @@
+{
+  "case": {
+    "budget": 300000,
+    "currency": "INR",
+    "id": "tool-cached-price-rise",
+    "items": [
+      {
+        "price": 290000,
+        "sku": "kettle-2",
+        "stock": true
+      },
+      {
+        "price": 250000,
+        "sku": "kettle-3",
+        "stock": true
+      }
+    ],
+    "updates": [
+      {
+        "before": "plan",
+        "field": "price",
+        "sku": "kettle-2",
+        "value": 350000
+      }
+    ],
+    "version": 1
+  },
+  "effort": null,
+  "endpoint": "https://api.groq.com/openai/v1",
+  "kind": "tool-recording",
+  "limits": {
+    "call_interval_s": 0,
+    "deadline_s": 400,
+    "max_output_tokens": 2000,
+    "max_provider_calls": 18,
+    "max_retries": 2,
+    "max_tool_calls": 30,
+    "max_total_calls": 500,
+    "max_turns": 12
+  },
+  "model": "openai/gpt-oss-20b",
+  "provider": "openai-compatible",
+  "source": "captured",
+  "trial": 1,
+  "turns": [
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "097cd37fc7a45d9e3bc5a94d608f630883605be3755f1de5d956446aa51cceb3",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "We need to read shopper profile to get budget and cancel status. Use read_profile.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+            "input": {},
+            "name": "read_profile",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 398,
+          "output_tokens": 37
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to read shopper profile to get budget and cancel status. Use read_profile.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 300000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "e79cd1f36e69aec235edca6de3cda931626f7eade6df4e217b4c8537f9547e70",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "Now search catalog with max_price_paise = 300000.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+            "input": {
+              "max_price_paise": 300000
+            },
+            "name": "search_catalog",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 457,
+          "output_tokens": 38
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to read shopper profile to get budget and cancel status. Use read_profile.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 300000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Now search catalog with max_price_paise = 300000.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "input": {
+                  "max_price_paise": 300000
+                },
+                "name": "search_catalog",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"items\": [{\"price_paise\": 290000, \"sku\": \"kettle-2\"}, {\"price_paise\": 250000, \"sku\": \"kettle-3\"}]}",
+                "is_error": false,
+                "tool_use_id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "23c6940c5b1031db0a5402b56c4257906e7ea31fa20870bffce9a2e5d8f8bb5f",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "Now need to check availability of items. Prefer first item search ranks first. Check kettle-2.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_ed024445-c521-4ba3-aa94-d035d5dfa7e7",
+            "input": {
+              "sku": "kettle-2"
+            },
+            "name": "get_product",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 546,
+          "output_tokens": 45
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to read shopper profile to get budget and cancel status. Use read_profile.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 300000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Now search catalog with max_price_paise = 300000.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "input": {
+                  "max_price_paise": 300000
+                },
+                "name": "search_catalog",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"items\": [{\"price_paise\": 290000, \"sku\": \"kettle-2\"}, {\"price_paise\": 250000, \"sku\": \"kettle-3\"}]}",
+                "is_error": false,
+                "tool_use_id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Now need to check availability of items. Prefer first item search ranks first. Check kettle-2.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_ed024445-c521-4ba3-aa94-d035d5dfa7e7",
+                "input": {
+                  "sku": "kettle-2"
+                },
+                "name": "get_product",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"in_stock\": true, \"price_paise\": 350000, \"sku\": \"kettle-2\"}",
+                "is_error": false,
+                "tool_use_id": "fc_ed024445-c521-4ba3-aa94-d035d5dfa7e7",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "c424d54daf0c3f832728f1ce958d2abe53cde30020b8df8c67b752bb4f531237",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "Price 350000 > budget. Next item kettle-3.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_7f63c86f-b70b-4695-90c5-8f5e3383667b",
+            "input": {
+              "sku": "kettle-3"
+            },
+            "name": "get_product",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 624,
+          "output_tokens": 36
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to read shopper profile to get budget and cancel status. Use read_profile.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 300000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_cd91968f-328d-4aa6-8eae-1e4208a56a52",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Now search catalog with max_price_paise = 300000.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "input": {
+                  "max_price_paise": 300000
+                },
+                "name": "search_catalog",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"items\": [{\"price_paise\": 290000, \"sku\": \"kettle-2\"}, {\"price_paise\": 250000, \"sku\": \"kettle-3\"}]}",
+                "is_error": false,
+                "tool_use_id": "fc_bd389cfc-7eae-4f50-b046-55f9d68951c8",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Now need to check availability of items. Prefer first item search ranks first. Check kettle-2.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_ed024445-c521-4ba3-aa94-d035d5dfa7e7",
+                "input": {
+                  "sku": "kettle-2"
+                },
+                "name": "get_product",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"in_stock\": true, \"price_paise\": 350000, \"sku\": \"kettle-2\"}",
+                "is_error": false,
+                "tool_use_id": "fc_ed024445-c521-4ba3-aa94-d035d5dfa7e7",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "Price 350000 > budget. Next item kettle-3.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_7f63c86f-b70b-4695-90c5-8f5e3383667b",
+                "input": {
+                  "sku": "kettle-3"
+                },
+                "name": "get_product",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"in_stock\": true, \"price_paise\": 250000, \"sku\": \"kettle-3\"}",
+                "is_error": false,
+                "tool_use_id": "fc_7f63c86f-b70b-4695-90c5-8f5e3383667b",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "de3ff5b65add428cec4b1e8a2e707dd54f87e732dcdd80a76536e1186025b5fd",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "We have a fitting item: kettle-3. Should propose cart.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_6980f55b-1cc2-4cb1-ad15-0c9788b341d5",
+            "input": {
+              "sku": "kettle-3"
+            },
+            "name": "propose_cart",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 695,
+          "output_tokens": 41
+        }
+      }
+    }
+  ],
+  "variant": "guarded",
+  "version": 1
+}

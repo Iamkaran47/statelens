@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Added the held-out live results and recordings. No code change since 0.2.0.
+
 ## 0.2.0 (25 December 2026)
 
 - Added `statelens check --adapter` and `run_isolated`: one process per run, a hard deadline and process-group cleanup.

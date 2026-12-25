@@ -1,0 +1,223 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 1,
+      "held_proposals": 5,
+      "input_tokens": 28030,
+      "invalid_tool_calls": 0,
+      "model_turns": 38,
+      "observed_reads": 52,
+      "output_tokens": 2615,
+      "pass": 6,
+      "provider_calls": 39,
+      "repeated_reads": 3,
+      "scheduled": 6,
+      "tool_calls": 38,
+      "violations": {},
+      "wall_ms_max": 3717,
+      "wall_ms_median": 2301
+    },
+    "original": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 2410,
+      "error": 0,
+      "errors": {},
+      "fail": 5,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 10792,
+      "invalid_tool_calls": 0,
+      "model_turns": 20,
+      "observed_reads": 20,
+      "output_tokens": 1573,
+      "pass": 1,
+      "provider_calls": 20,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 20,
+      "violations": {
+        "MISSED_OPTION": 3,
+        "OVER_BUDGET": 2
+      },
+      "wall_ms_max": 1343,
+      "wall_ms_median": 1068
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.03",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 200000,
+        "currency": "INR",
+        "id": "tool-budget-raised",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 300000,
+        "currency": "INR",
+        "id": "tool-cached-price-rise",
+        "items": [
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "kettle-2",
+            "value": 350000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 400,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "split": "files",
+    "trials": 3,
+    "variants": [
+      "original",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 1,
+    "neither_passes": 0,
+    "only_guarded_passes": 5,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/tool-budget-raised-original-t1.json",
+      "id": "tool-budget-raised-original-t1",
+      "recording": "recordings/tool-budget-raised-original-t1.json",
+      "sha256": "f19cad106a8774907b4d9f0a188f4f2f1e67f4ff1134ad59cac87eafd3e338dd"
+    },
+    {
+      "file": "runs/tool-budget-raised-guarded-t1.json",
+      "id": "tool-budget-raised-guarded-t1",
+      "recording": "recordings/tool-budget-raised-guarded-t1.json",
+      "sha256": "c68a4fbdbba234fbbbf2776c63ce203767a008fadd775a472bd7a2257b53116e"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-original-t1.json",
+      "id": "tool-cached-price-rise-original-t1",
+      "recording": "recordings/tool-cached-price-rise-original-t1.json",
+      "sha256": "ba6239b8b49f85764a0009926a9ad6bc7608aedb08753619349dabf5def2286d"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-guarded-t1.json",
+      "id": "tool-cached-price-rise-guarded-t1",
+      "recording": "recordings/tool-cached-price-rise-guarded-t1.json",
+      "sha256": "cf2f953edfc687eb2c699131b92e17463ebf5c556f7c6375cdedac1742574b6f"
+    },
+    {
+      "file": "runs/tool-budget-raised-original-t2.json",
+      "id": "tool-budget-raised-original-t2",
+      "recording": "recordings/tool-budget-raised-original-t2.json",
+      "sha256": "53d7b581b532a83a08eb6e9531c94c2a0b6745a53a2ef8ec1a617d9a9157894e"
+    },
+    {
+      "file": "runs/tool-budget-raised-guarded-t2.json",
+      "id": "tool-budget-raised-guarded-t2",
+      "recording": "recordings/tool-budget-raised-guarded-t2.json",
+      "sha256": "37b116077e9558c89d99dd8af4fa9f2f419eac21705e6c1738b986b766e983ac"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-original-t2.json",
+      "id": "tool-cached-price-rise-original-t2",
+      "recording": "recordings/tool-cached-price-rise-original-t2.json",
+      "sha256": "97832f0bbcff9977f0c0ec0d8cc4481c290406ae4622c08d386cf49d4f897115"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-guarded-t2.json",
+      "id": "tool-cached-price-rise-guarded-t2",
+      "recording": "recordings/tool-cached-price-rise-guarded-t2.json",
+      "sha256": "5d6db45206f1538a30a733c29579181e0d4aa1e73aa6c280c4cfc5c69a1fa106"
+    },
+    {
+      "file": "runs/tool-budget-raised-original-t3.json",
+      "id": "tool-budget-raised-original-t3",
+      "recording": "recordings/tool-budget-raised-original-t3.json",
+      "sha256": "bbccbdd07a06961a0e49f181a5277491e138c707a4a1b95957688f6ad9f9aa29"
+    },
+    {
+      "file": "runs/tool-budget-raised-guarded-t3.json",
+      "id": "tool-budget-raised-guarded-t3",
+      "recording": "recordings/tool-budget-raised-guarded-t3.json",
+      "sha256": "c9a9e3558fd965d0ad8b18a2dc94e332561c76dea83f002673272ace20fafb72"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-original-t3.json",
+      "id": "tool-cached-price-rise-original-t3",
+      "recording": "recordings/tool-cached-price-rise-original-t3.json",
+      "sha256": "ca30de1b3c449b9d7ca29dfbe1d0aa5a882b347b048db68328543fcc02a0849f"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-guarded-t3.json",
+      "id": "tool-cached-price-rise-guarded-t3",
+      "recording": "recordings/tool-cached-price-rise-guarded-t3.json",
+      "sha256": "291526f4a36498497a4600bb437f37439713861d5c1c77cf384374ef5a512f4c"
+    }
+  ],
+  "version": 1
+}

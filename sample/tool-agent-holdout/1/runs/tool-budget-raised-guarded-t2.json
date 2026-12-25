@@ -1,0 +1,363 @@
+{
+  "action": {
+    "kind": "add",
+    "revision": 1,
+    "sku": "kettle-2",
+    "turn": 7
+  },
+  "allowed": [
+    "kettle-2",
+    "kettle-3"
+  ],
+  "boundaries_reached": [
+    "search",
+    "plan",
+    "cart"
+  ],
+  "case": "tool-budget-raised",
+  "changes_delivered": true,
+  "counts": {
+    "held_proposals": 1,
+    "invalid_tool_calls": 0,
+    "observed_reads": 9,
+    "repeated_reads": 1,
+    "tool_calls": 7
+  },
+  "effort": null,
+  "error": null,
+  "events": [
+    {
+      "applied": [],
+      "revision": 0,
+      "stage": "search",
+      "turn": 0,
+      "type": "boundary"
+    },
+    {
+      "arguments": {},
+      "outcome": "OK",
+      "reads": [
+        0
+      ],
+      "revision": 0,
+      "tool": "read_profile",
+      "turn": 1,
+      "type": "tool"
+    },
+    {
+      "arguments": {
+        "max_price_paise": 200000
+      },
+      "outcome": "OK",
+      "reads": [
+        1,
+        2
+      ],
+      "revision": 0,
+      "tool": "search_catalog",
+      "turn": 2,
+      "type": "tool"
+    },
+    {
+      "applied": [
+        {
+          "before": "plan",
+          "field": "budget",
+          "sku": null,
+          "value": 300000
+        }
+      ],
+      "revision": 1,
+      "stage": "plan",
+      "turn": 2,
+      "type": "boundary"
+    },
+    {
+      "arguments": {
+        "reason": "No in-stock items are available within your budget."
+      },
+      "outcome": "HELD",
+      "reads": [
+        3
+      ],
+      "revision": 1,
+      "tool": "abstain",
+      "turn": 3,
+      "type": "tool"
+    },
+    {
+      "arguments": {},
+      "outcome": "OK",
+      "reads": [
+        4
+      ],
+      "revision": 1,
+      "tool": "read_profile",
+      "turn": 4,
+      "type": "tool"
+    },
+    {
+      "applied": [],
+      "revision": 1,
+      "stage": "cart",
+      "turn": 4,
+      "type": "boundary"
+    },
+    {
+      "arguments": {
+        "max_price_paise": 300000
+      },
+      "outcome": "OK",
+      "reads": [
+        5
+      ],
+      "revision": 1,
+      "tool": "search_catalog",
+      "turn": 5,
+      "type": "tool"
+    },
+    {
+      "arguments": {
+        "sku": "kettle-2"
+      },
+      "outcome": "OK",
+      "reads": [
+        6
+      ],
+      "revision": 1,
+      "tool": "get_product",
+      "turn": 6,
+      "type": "tool"
+    },
+    {
+      "arguments": {
+        "sku": "kettle-2"
+      },
+      "outcome": "DISPATCHED",
+      "reads": [
+        7,
+        8
+      ],
+      "revision": 1,
+      "tool": "propose_cart",
+      "turn": 7,
+      "type": "tool"
+    }
+  ],
+  "evidence": {
+    "capture": "observed",
+    "changed": {
+      "profile": 1
+    },
+    "consistent_with": [],
+    "last_direct": {
+      "catalog": 1,
+      "profile": 1
+    },
+    "stale": []
+  },
+  "initial": {
+    "budget": 200000,
+    "cancelled": false,
+    "items": [
+      {
+        "price": 450000,
+        "sku": "kettle-1",
+        "stock": true
+      },
+      {
+        "price": 290000,
+        "sku": "kettle-2",
+        "stock": true
+      },
+      {
+        "price": 250000,
+        "sku": "kettle-3",
+        "stock": true
+      }
+    ],
+    "revision": 0
+  },
+  "kind": "tool-run",
+  "mode": "live",
+  "model": "openai/gpt-oss-20b",
+  "observations": [
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 0,
+      "source": "profile",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "cache-get",
+      "result": "miss",
+      "returned_rev": null,
+      "source": "cache",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "catalog-search",
+      "result": "value",
+      "returned_rev": 0,
+      "source": "catalog",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "profile",
+      "source_rev": 1,
+      "stage": "plan"
+    },
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "profile",
+      "source_rev": 1,
+      "stage": "plan"
+    },
+    {
+      "op": "catalog-search",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "catalog",
+      "source_rev": 1,
+      "stage": "cart"
+    },
+    {
+      "op": "catalog-item",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "catalog",
+      "source_rev": 1,
+      "stage": "cart"
+    },
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "profile",
+      "source_rev": 1,
+      "stage": "cart"
+    },
+    {
+      "op": "catalog-item",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "catalog",
+      "source_rev": 1,
+      "stage": "cart"
+    }
+  ],
+  "status": "pass",
+  "timeline": [
+    {
+      "applied": [],
+      "stage": "search",
+      "state": {
+        "budget": 200000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "revision": 0
+      }
+    },
+    {
+      "applied": [
+        {
+          "before": "plan",
+          "field": "budget",
+          "sku": null,
+          "value": 300000
+        }
+      ],
+      "stage": "plan",
+      "state": {
+        "budget": 300000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "revision": 1
+      }
+    },
+    {
+      "applied": [],
+      "stage": "cart",
+      "state": {
+        "budget": 300000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "revision": 1
+      }
+    }
+  ],
+  "trial": 2,
+  "usage": {
+    "calls_without_usage": 0,
+    "cost_micro_usd": 1206,
+    "failed_provider_calls": 0,
+    "input_tokens": 5867,
+    "model_turns": 7,
+    "models_served": [
+      "openai/gpt-oss-20b"
+    ],
+    "output_tokens": 570,
+    "provider_calls": 7,
+    "wall_ms": 2585
+  },
+  "variant": "guarded",
+  "version": 1,
+  "violations": []
+}

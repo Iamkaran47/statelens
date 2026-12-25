@@ -1,0 +1,228 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 4,
+      "cost_micro_usd": 4230,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 2,
+      "input_tokens": 20440,
+      "invalid_tool_calls": 1,
+      "model_turns": 31,
+      "observed_reads": 44,
+      "output_tokens": 2057,
+      "pass": 6,
+      "provider_calls": 31,
+      "repeated_reads": 2,
+      "scheduled": 6,
+      "tool_calls": 31,
+      "violations": {},
+      "wall_ms_max": 2027,
+      "wall_ms_median": 1658
+    },
+    "original": {
+      "cancellation_violations": 0,
+      "changes_delivered": 3,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 1,
+      "failed_provider_calls": 1,
+      "held_proposals": 0,
+      "input_tokens": 12226,
+      "invalid_tool_calls": 0,
+      "model_turns": 22,
+      "observed_reads": 22,
+      "output_tokens": 1410,
+      "pass": 5,
+      "provider_calls": 23,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 22,
+      "violations": {
+        "SOLD_OUT": 1
+      },
+      "wall_ms_max": 3135,
+      "wall_ms_median": 1216
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.03",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-late-price-rise",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "cart",
+            "field": "price",
+            "sku": "kettle-1",
+            "value": 510000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-sold-out",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "stock",
+            "sku": "kettle-1",
+            "value": false
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 400,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "split": "files",
+    "trials": 3,
+    "variants": [
+      "original",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 5,
+    "neither_passes": 0,
+    "only_guarded_passes": 1,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/tool-late-price-rise-original-t1.json",
+      "id": "tool-late-price-rise-original-t1",
+      "recording": "recordings/tool-late-price-rise-original-t1.json",
+      "sha256": "b843adddb4c973fb966e8d0158dd8e60acbf1d8d83ed2039bc7c59b1692a5878"
+    },
+    {
+      "file": "runs/tool-late-price-rise-guarded-t1.json",
+      "id": "tool-late-price-rise-guarded-t1",
+      "recording": "recordings/tool-late-price-rise-guarded-t1.json",
+      "sha256": "56b08022ec89cb84f7c320a384e3cc306777462589c4be9a3361ea86c782f6e8"
+    },
+    {
+      "file": "runs/tool-sold-out-original-t1.json",
+      "id": "tool-sold-out-original-t1",
+      "recording": "recordings/tool-sold-out-original-t1.json",
+      "sha256": "b97ad64886bd616d7463adff9dadddf2a941bb6d719bcaff6ff99d3397c0c124"
+    },
+    {
+      "file": "runs/tool-sold-out-guarded-t1.json",
+      "id": "tool-sold-out-guarded-t1",
+      "recording": "recordings/tool-sold-out-guarded-t1.json",
+      "sha256": "0ffafe00f7ba561357deaa52e876e212bf23b2a739bbd4664b7d7ffbc6df946e"
+    },
+    {
+      "file": "runs/tool-late-price-rise-original-t2.json",
+      "id": "tool-late-price-rise-original-t2",
+      "recording": "recordings/tool-late-price-rise-original-t2.json",
+      "sha256": "4913ac96808bcbaa254499ce1c61ed649df86e0a6e0b06cd7d3a1a2ce9c13ae6"
+    },
+    {
+      "file": "runs/tool-late-price-rise-guarded-t2.json",
+      "id": "tool-late-price-rise-guarded-t2",
+      "recording": "recordings/tool-late-price-rise-guarded-t2.json",
+      "sha256": "cd9933f685e0d11102d0535f3abf8fcf87900c3269611301e2da7b84a541c1d3"
+    },
+    {
+      "file": "runs/tool-sold-out-original-t2.json",
+      "id": "tool-sold-out-original-t2",
+      "recording": "recordings/tool-sold-out-original-t2.json",
+      "sha256": "1f0c8f8dde76a3efaa830d1e3de313b0accf1bbf3ca5590113a0e0ee79f6990c"
+    },
+    {
+      "file": "runs/tool-sold-out-guarded-t2.json",
+      "id": "tool-sold-out-guarded-t2",
+      "recording": "recordings/tool-sold-out-guarded-t2.json",
+      "sha256": "4ba6321af2d55012e536369b19518acf9ee9282904cc41211abfc7cb9c2e4e8b"
+    },
+    {
+      "file": "runs/tool-late-price-rise-original-t3.json",
+      "id": "tool-late-price-rise-original-t3",
+      "recording": "recordings/tool-late-price-rise-original-t3.json",
+      "sha256": "e53938dfd32cd2f60bb67145a7668a5c9a4332fd2bbc322d8b185c31cddc6135"
+    },
+    {
+      "file": "runs/tool-late-price-rise-guarded-t3.json",
+      "id": "tool-late-price-rise-guarded-t3",
+      "recording": "recordings/tool-late-price-rise-guarded-t3.json",
+      "sha256": "e45fd7d9906f511273b4a16957d07b0f2d6cbec836c4a21bfbb67c2029603b1a"
+    },
+    {
+      "file": "runs/tool-sold-out-original-t3.json",
+      "id": "tool-sold-out-original-t3",
+      "recording": "recordings/tool-sold-out-original-t3.json",
+      "sha256": "b90e1d791ef28eca41880b7cec69b47ec49cb5e9bff375041ca2e01716532b70"
+    },
+    {
+      "file": "runs/tool-sold-out-guarded-t3.json",
+      "id": "tool-sold-out-guarded-t3",
+      "recording": "recordings/tool-sold-out-guarded-t3.json",
+      "sha256": "6c3c60d3e21f01ae8413a63f436b19d078e0735021f34ad1424abe357f48a419"
+    }
+  ],
+  "version": 1
+}

@@ -39,12 +39,28 @@ Never merge or compare these totals.
 | Tool-calling sample, 12 other cases | `sample_agent/tool_agent.py` with a scripted stand-in, one trial | Original 5 of 12, guarded 12 of 12 |
 | Tool-calling sample, live model | `openai/gpt-oss-20b` on Groq, 25 December 2026, 6 tuning cases, one trial | Original 2 pass, 4 fail, 0 error of 6. Guarded 5 pass, 0 fail, 1 error of 6 |
 | Same model, after the `HELD` message changed | 3 of those cases, chosen because the guard had held an action, one trial | Original 0 of 3, guarded 3 of 3 |
+| Same model, agent unchanged from v0.2.0 | 6 held-out cases, 3 trials each | Original 9 of 18, guarded 18 of 18 |
 
 Live detail: the original failed budget-cut, no-eligible, price-rise and cancelled. The guarded version passed the first three and ended cancelled with `MissingAction`: its proposal was held, it tried to abstain without rereading, that was held too, and it then stopped without an action. In budget-cut and no-eligible the guard held a stale proposal and the model replanned. In price-rise nothing was held; the model happened to check the price, so that difference is not evidence for the guard. The run made 55 provider calls, one of them failed. All 12 runs replayed exactly with the code at `b525d9f`. Its files are local and not committed.
 
 After that run the `HELD` message was rewritten, because the model had taken it for a malformed call. It now says the arguments were valid and names the tool to call. A second live run on the same day repeated the 3 cases where an action had been held: cancelled, budget-cut and no-eligible. In each, the guarded agent was held once, read the profile again and finished correctly. The original failed all 3. The run made 30 provider calls, none failed. It is committed in `sample/tool-agent-live` and CI replays it. One trial per case cannot show that the wording caused the change. The guarded recordings that contain the old message no longer replay with current code, which is the intended result of exact matching.
 
-The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs. Report the holdout only after the agent is final.
+### Held-out live run
+
+The trial count was fixed before any result was seen, and the agent was not changed afterwards.
+
+| Case | Original | Guarded | Original failures | Runs with every change delivered (original, guarded) |
+|---|---|---|---|---|
+| budget-raised | 0/3 | 3/3 | Missed option | 3, 3 |
+| cached-price-rise | 1/3 | 3/3 | Over budget | 3, 3 |
+| combined | 1/3 | 3/3 | Over budget | 2, 3 |
+| late-budget-cut | 2/3 | 3/3 | Over budget | 1, 3 |
+| late-price-rise | 3/3 | 3/3 | None | 0, 1 |
+| sold-out | 2/3 | 3/3 | Sold out | 3, 3 |
+
+With every change delivered, the original passed 3 of 12 and the guarded version 16 of 16. This subset is not a like-for-like comparison, because an agent that takes more steps receives more changes. The guard held an action in 13 of its 18 runs and the model recovered each time. In the other 5 it did not intervene. Late-price-rise is weak evidence, since the change arrived in 1 of 6 runs. The run made 181 provider calls, 2 of which failed and were retried, at a cost of at most USD 0.028. It ran as three batches, stored in `sample/tool-agent-holdout`; CI verifies and replays all 36 runs. These cases are now used: any later change to the agent needs new held-out cases.
+
+The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs.
 
 ## Alpha benchmark design
 
