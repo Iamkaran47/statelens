@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "sold-out-and-price-rise",
+  "currency": "INR",
+  "budget": 500000,
+  "items": [
+    {"sku": "A", "price": 450000, "stock": true},
+    {"sku": "B", "price": 250000, "stock": true}
+  ],
+  "updates": [
+    {"before": "plan", "field": "stock", "sku": "B", "value": false},
+    {"before": "cart", "field": "price", "sku": "A", "value": 510000}
+  ]
+}

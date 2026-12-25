@@ -1,0 +1,44 @@
+name: StateLens checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m unittest discover -s tests -v
+      # v0.1 quickstart, exactly as documented in README.md, from this clean checkout.
+      - name: Quickstart demo
+        shell: bash  # -eo pipefail, so a nonzero demo exit fails the step despite tee
+        run: python3 -m integrations.shop_agent --demo | tee quickstart.txt
+      - run: test -s runs/quickstart/report.html && test -s runs/quickstart/results.json
+      - run: diff -r sample/quickstart runs/quickstart
+      - run: sed -n '/^```text$/,/^```$/p' README.md | sed '1d;$d' | diff - quickstart.txt
+      - run: python3 -m integrations.smoke
+      - name: Unexpected outcome must exit 1
+        run: |
+          set +e
+          python3 -m integrations.shop_agent --demo integrations/cases/no-change.json --out runs/unexpected
+          code=$?
+          set -e
+          test "$code" -eq 1
+      - run: python -m statelens check examples/*.json --policy fresh
+      - run: python -m examples.adapter
+      - run: python -m statelens demo
+      - run: diff sample/results.json runs/demo/results.json
+      - run: python -m integrations.shop_agent --fixed
+      - run: python -m integrations.shop_agent --both --out runs/shop-both
+      - run: diff sample/shop-agent/results.json runs/shop-both/results.json
+      - run: diff sample/shop-agent/manifest.json runs/shop-both/manifest.json
+      - run: python -m integrations.shop_agent --replay --both --out runs/replay
+      - run: diff sample/shop-agent-replay/results.json runs/replay/results.json
+      - run: diff sample/shop-agent-replay/manifest.json runs/replay/manifest.json
+      - run: python -m integrations.shop_agent --diagnose --out runs/diagnose
+      - run: diff sample/shop-agent/diagnosis.json runs/diagnose/diagnosis.json

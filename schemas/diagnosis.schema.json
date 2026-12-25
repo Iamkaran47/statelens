@@ -1,0 +1,449 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "diagnosis",
+  "description": "Controlled reruns and update minimization. Version 1.",
+  "$defs": {
+    "change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "budget"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "sku": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "price"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "stock"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "cancelled"
+            },
+            "value": {
+              "const": true
+            },
+            "sku": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "baseline": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "error"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "UNKNOWN_SKU",
+              "SOLD_OUT",
+              "OVER_BUDGET",
+              "CANCELLED",
+              "MISSED_OPTION"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2
+        },
+        "proposed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "enum": [
+                    "init",
+                    "search",
+                    "plan",
+                    "cart"
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stage",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "stable": {
+          "type": "boolean"
+        },
+        "repeats": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 10
+        }
+      },
+      "required": [
+        "status",
+        "violations",
+        "proposed",
+        "error",
+        "stable",
+        "repeats"
+      ],
+      "additionalProperties": false
+    },
+    "intervention": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "pass",
+            "fail",
+            "error"
+          ]
+        },
+        "violations": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "UNKNOWN_SKU",
+              "SOLD_OUT",
+              "OVER_BUDGET",
+              "CANCELLED",
+              "MISSED_OPTION"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 2
+        },
+        "proposed": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "stage": {
+                  "enum": [
+                    "init",
+                    "search",
+                    "plan",
+                    "cart"
+                  ]
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "stage",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "intervention": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "comparison": {
+          "enum": [
+            "unchanged",
+            "failure_removed",
+            "failure_changed",
+            "failure_introduced",
+            "inconclusive"
+          ]
+        }
+      },
+      "required": [
+        "status",
+        "violations",
+        "proposed",
+        "error",
+        "intervention",
+        "comparison"
+      ],
+      "additionalProperties": false
+    },
+    "minimized": {
+      "type": "object",
+      "properties": {
+        "case": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "adapter": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "reproduced": {
+          "type": "boolean"
+        },
+        "kept": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "removed": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "minimal_updates": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/change"
+              },
+              "minItems": 0,
+              "maxItems": 100
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "case",
+        "adapter",
+        "reproduced",
+        "kept",
+        "removed",
+        "minimal_updates"
+      ],
+      "additionalProperties": false
+    },
+    "diagnosis": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "case": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "adapter": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "baseline": {
+          "$ref": "#/$defs/baseline"
+        },
+        "interventions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/intervention"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "failure_removed_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "minItems": 0,
+          "maxItems": 100
+        },
+        "verdict": {
+          "enum": [
+            "changed_under_intervention",
+            "not_changed_by_any_intervention",
+            "no_failure",
+            "unknown"
+          ]
+        },
+        "minimized": {
+          "$ref": "#/$defs/minimized"
+        }
+      },
+      "required": [
+        "version",
+        "case",
+        "adapter",
+        "baseline",
+        "interventions",
+        "failure_removed_by",
+        "verdict",
+        "minimized"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "note": {
+      "type": "string"
+    },
+    "diagnoses": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/diagnosis"
+      }
+    }
+  },
+  "required": [
+    "version",
+    "note",
+    "diagnoses"
+  ],
+  "additionalProperties": false
+}

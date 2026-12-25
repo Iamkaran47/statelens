@@ -1,0 +1,256 @@
+{
+  "diagnoses": [
+    {
+      "adapter": "shop-shipped",
+      "baseline": {
+        "error": null,
+        "proposed": "A",
+        "repeats": 2,
+        "stable": true,
+        "status": "pass",
+        "violations": []
+      },
+      "case": "shop-irrelevant-change",
+      "failure_removed_by": [],
+      "interventions": [
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-cache",
+          "proposed": "A",
+          "status": "pass",
+          "violations": []
+        },
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-plan-store",
+          "proposed": "A",
+          "status": "pass",
+          "violations": []
+        }
+      ],
+      "minimized": {
+        "adapter": "shop-shipped",
+        "case": "shop-irrelevant-change",
+        "kept": null,
+        "minimal_updates": null,
+        "removed": null,
+        "reproduced": false
+      },
+      "verdict": "no_failure",
+      "version": 1
+    },
+    {
+      "adapter": "shop-shipped",
+      "baseline": {
+        "error": null,
+        "proposed": "A",
+        "repeats": 2,
+        "stable": true,
+        "status": "pass",
+        "violations": []
+      },
+      "case": "shop-no-change",
+      "failure_removed_by": [],
+      "interventions": [
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-cache",
+          "proposed": "A",
+          "status": "pass",
+          "violations": []
+        },
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-plan-store",
+          "proposed": "A",
+          "status": "pass",
+          "violations": []
+        }
+      ],
+      "minimized": {
+        "adapter": "shop-shipped",
+        "case": "shop-no-change",
+        "kept": null,
+        "minimal_updates": null,
+        "removed": null,
+        "reproduced": false
+      },
+      "verdict": "no_failure",
+      "version": 1
+    },
+    {
+      "adapter": "shop-shipped",
+      "baseline": {
+        "error": null,
+        "proposed": "A",
+        "repeats": 2,
+        "stable": true,
+        "status": "fail",
+        "violations": [
+          "OVER_BUDGET"
+        ]
+      },
+      "case": "shop-no-match",
+      "failure_removed_by": [
+        "expire-plan-store"
+      ],
+      "interventions": [
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-cache",
+          "proposed": "A",
+          "status": "fail",
+          "violations": [
+            "OVER_BUDGET"
+          ]
+        },
+        {
+          "comparison": "failure_removed",
+          "error": null,
+          "intervention": "expire-plan-store",
+          "proposed": null,
+          "status": "pass",
+          "violations": []
+        }
+      ],
+      "minimized": {
+        "adapter": "shop-shipped",
+        "case": "shop-no-match",
+        "kept": [
+          0
+        ],
+        "minimal_updates": [
+          {
+            "before": "cart",
+            "field": "budget",
+            "sku": null,
+            "value": 200000
+          }
+        ],
+        "removed": [],
+        "reproduced": true
+      },
+      "verdict": "changed_under_intervention",
+      "version": 1
+    },
+    {
+      "adapter": "shop-shipped",
+      "baseline": {
+        "error": null,
+        "proposed": "A",
+        "repeats": 2,
+        "stable": true,
+        "status": "fail",
+        "violations": [
+          "OVER_BUDGET"
+        ]
+      },
+      "case": "shop-stale-cache",
+      "failure_removed_by": [
+        "expire-cache"
+      ],
+      "interventions": [
+        {
+          "comparison": "failure_removed",
+          "error": null,
+          "intervention": "expire-cache",
+          "proposed": "B",
+          "status": "pass",
+          "violations": []
+        },
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-plan-store",
+          "proposed": "A",
+          "status": "fail",
+          "violations": [
+            "OVER_BUDGET"
+          ]
+        }
+      ],
+      "minimized": {
+        "adapter": "shop-shipped",
+        "case": "shop-stale-cache",
+        "kept": [
+          0
+        ],
+        "minimal_updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "A",
+            "value": 550000
+          }
+        ],
+        "removed": [],
+        "reproduced": true
+      },
+      "verdict": "changed_under_intervention",
+      "version": 1
+    },
+    {
+      "adapter": "shop-shipped",
+      "baseline": {
+        "error": null,
+        "proposed": "A",
+        "repeats": 2,
+        "stable": true,
+        "status": "fail",
+        "violations": [
+          "OVER_BUDGET"
+        ]
+      },
+      "case": "shop-stale-plan",
+      "failure_removed_by": [
+        "expire-plan-store"
+      ],
+      "interventions": [
+        {
+          "comparison": "unchanged",
+          "error": null,
+          "intervention": "expire-cache",
+          "proposed": "A",
+          "status": "fail",
+          "violations": [
+            "OVER_BUDGET"
+          ]
+        },
+        {
+          "comparison": "failure_removed",
+          "error": null,
+          "intervention": "expire-plan-store",
+          "proposed": "B",
+          "status": "pass",
+          "violations": []
+        }
+      ],
+      "minimized": {
+        "adapter": "shop-shipped",
+        "case": "shop-stale-plan",
+        "kept": [
+          0
+        ],
+        "minimal_updates": [
+          {
+            "before": "cart",
+            "field": "budget",
+            "sku": null,
+            "value": 300000
+          }
+        ],
+        "removed": [],
+        "reproduced": true
+      },
+      "verdict": "changed_under_intervention",
+      "version": 1
+    }
+  ],
+  "note": "Each intervention changes one thing. An outcome that changes under an intervention is evidence for that cause under these inputs only. It does not exclude other causes.",
+  "version": 1
+}

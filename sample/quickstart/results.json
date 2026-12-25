@@ -1,0 +1,394 @@
+{
+  "runs": [
+    {
+      "adapter": "shop-model-shipped",
+      "allowed": [
+        "B"
+      ],
+      "case": "incident-budget-cut-stale-plan",
+      "currency": "INR",
+      "error": null,
+      "evidence": {
+        "capture": "observed",
+        "changed": {
+          "profile": 1
+        },
+        "consistent_with": [
+          "STALE_PLAN_READ",
+          "NO_FRESH_PROFILE_READ"
+        ],
+        "last_direct": {
+          "catalog": 0,
+          "profile": 0
+        },
+        "stale": [
+          5
+        ]
+      },
+      "initial": {
+        "budget": 500000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 450000,
+            "sku": "A",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "B",
+            "stock": true
+          }
+        ],
+        "revision": 0
+      },
+      "observations": [
+        {
+          "op": "profile-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "profile",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "cache-get",
+          "result": "miss",
+          "returned_rev": null,
+          "source": "cache",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "catalog-search",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "catalog",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "profile-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "profile",
+          "source_rev": 0,
+          "stage": "plan"
+        },
+        {
+          "op": "cache-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "cache",
+          "source_rev": 0,
+          "stage": "plan"
+        },
+        {
+          "op": "plan-load",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "plan_store",
+          "source_rev": 1,
+          "stage": "cart"
+        }
+      ],
+      "status": "fail",
+      "timeline": [
+        {
+          "applied": [],
+          "decision": {
+            "budget_rev": null,
+            "catalog_rev": null,
+            "sku": "A"
+          },
+          "stage": "search",
+          "state": {
+            "budget": 500000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 0
+          }
+        },
+        {
+          "applied": [],
+          "decision": {
+            "budget_rev": null,
+            "catalog_rev": null,
+            "sku": "A"
+          },
+          "stage": "plan",
+          "state": {
+            "budget": 500000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 0
+          }
+        },
+        {
+          "applied": [
+            {
+              "before": "cart",
+              "field": "budget",
+              "sku": null,
+              "value": 300000
+            }
+          ],
+          "decision": {
+            "budget_rev": 0,
+            "catalog_rev": 0,
+            "sku": "A"
+          },
+          "stage": "cart",
+          "state": {
+            "budget": 300000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 1
+          }
+        }
+      ],
+      "version": 2,
+      "violations": [
+        "OVER_BUDGET"
+      ]
+    },
+    {
+      "adapter": "shop-model-revalidating",
+      "allowed": [
+        "B"
+      ],
+      "case": "incident-budget-cut-stale-plan",
+      "currency": "INR",
+      "error": null,
+      "evidence": {
+        "capture": "observed",
+        "changed": {
+          "profile": 1
+        },
+        "consistent_with": [],
+        "last_direct": {
+          "catalog": 1,
+          "profile": 1
+        },
+        "stale": [
+          5
+        ]
+      },
+      "initial": {
+        "budget": 500000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 450000,
+            "sku": "A",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "B",
+            "stock": true
+          }
+        ],
+        "revision": 0
+      },
+      "observations": [
+        {
+          "op": "profile-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "profile",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "cache-get",
+          "result": "miss",
+          "returned_rev": null,
+          "source": "cache",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "catalog-search",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "catalog",
+          "source_rev": 0,
+          "stage": "search"
+        },
+        {
+          "op": "profile-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "profile",
+          "source_rev": 0,
+          "stage": "plan"
+        },
+        {
+          "op": "cache-get",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "cache",
+          "source_rev": 0,
+          "stage": "plan"
+        },
+        {
+          "op": "plan-load",
+          "result": "value",
+          "returned_rev": 0,
+          "source": "plan_store",
+          "source_rev": 1,
+          "stage": "cart"
+        },
+        {
+          "op": "profile-get",
+          "result": "value",
+          "returned_rev": 1,
+          "source": "profile",
+          "source_rev": 1,
+          "stage": "cart"
+        },
+        {
+          "op": "catalog-item",
+          "result": "value",
+          "returned_rev": 1,
+          "source": "catalog",
+          "source_rev": 1,
+          "stage": "cart"
+        },
+        {
+          "op": "catalog-search",
+          "result": "value",
+          "returned_rev": 1,
+          "source": "catalog",
+          "source_rev": 1,
+          "stage": "cart"
+        }
+      ],
+      "status": "pass",
+      "timeline": [
+        {
+          "applied": [],
+          "decision": {
+            "budget_rev": null,
+            "catalog_rev": null,
+            "sku": "A"
+          },
+          "stage": "search",
+          "state": {
+            "budget": 500000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 0
+          }
+        },
+        {
+          "applied": [],
+          "decision": {
+            "budget_rev": null,
+            "catalog_rev": null,
+            "sku": "A"
+          },
+          "stage": "plan",
+          "state": {
+            "budget": 500000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 0
+          }
+        },
+        {
+          "applied": [
+            {
+              "before": "cart",
+              "field": "budget",
+              "sku": null,
+              "value": 300000
+            }
+          ],
+          "decision": {
+            "budget_rev": 1,
+            "catalog_rev": 1,
+            "sku": "B"
+          },
+          "stage": "cart",
+          "state": {
+            "budget": 300000,
+            "cancelled": false,
+            "items": [
+              {
+                "price": 450000,
+                "sku": "A",
+                "stock": true
+              },
+              {
+                "price": 250000,
+                "sku": "B",
+                "stock": true
+              }
+            ],
+            "revision": 1
+          }
+        }
+      ],
+      "version": 2,
+      "violations": []
+    }
+  ],
+  "version": 2
+}

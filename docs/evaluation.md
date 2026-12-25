@@ -1,0 +1,62 @@
+# Evaluation protocol
+
+## Separate three questions
+
+1. **Checker validity.** Does the runner detect a violation under the agreed policy? Ground truth comes from human-reviewed labels or independent hand calculations.
+2. **Agent reliability.** How often does an application produce a valid decision on frozen and unseen cases? This is an outcome measure for the tested application.
+3. **Developer utility.** Does an engineer reproduce and keep a test more easily than with their current tools? This needs observed use.
+
+## Baseline supplied in the ZIP
+
+The two items start in stock at ₹4,500 and ₹2,500. Budget starts at ₹5,000. Each row of the following case design is run before search, before plan and before cart. The input defines fixed item ranking. No LLM is involved.
+
+| Case | Change | Allowed final proposals |
+|---|---|---|
+| Budget cut | Budget ₹3,000 | B |
+| Price rise | A becomes ₹5,500 | B |
+| Sold out | A becomes unavailable | B |
+| No match | Budget ₹2,000 | Stop |
+| Irrelevant change | B becomes ₹2,700 | A or B |
+| Unchanged | No update | A or B |
+
+| Reference behavior | Before search | Before plan | Before cart | Total |
+|---|---:|---:|---:|---:|
+| Reuse search | 6/6 | 2/6 | 2/6 | 10/18 |
+| Refresh at plan | 6/6 | 6/6 | 2/6 | 14/18 |
+| Refresh only budget before cart | 6/6 | 4/6 | 4/6 | 14/18 |
+| Refresh everything before cart | 6/6 | 6/6 | 6/6 | 18/18 |
+
+These 72 outcomes include repeated no-change controls. The four policies operate on the same cases. Treat them as a deterministic regression matrix. Full refresh sees the same authority as the checker and is expected to pass. Two 14/18 policies fail different scenarios. Report failure type and timing alongside averages. A perfect score here provides no evidence about live-agent performance.
+
+## Alpha benchmark design
+
+Freeze hand-labeled inputs before policy tuning. Suggested starting set is 60 distinct scenarios across six families with ten scenarios per family. Include price, inventory, preferences, cancellation, mixed updates and controls. Include equal-to-budget, free items, missing alternatives and changed variants. Separate development and holdout sets by base catalog and case template. Keep timing variants grouped together to avoid leakage. Ask an independent reviewer to label eligibility and identify ambiguous scenarios. Document exclusions.
+
+Run three competing implementations under the same conditions. The current application is the baseline. Full refresh is the high-cost comparator. Selective refresh is the candidate. Its first version tracks which fields informed a decision and rereads changed dependencies. Include cases where a previously rejected alternative becomes eligible. A dependency list containing only the winning item can miss this.
+
+| Metric | Definition |
+|---|---|
+| Violation recall | Correctly flagged known violations divided by all labeled violations |
+| False-alarm rate | Incorrectly flagged valid decisions divided by all labeled valid decisions |
+| Valid outcome rate | Passed runs divided by all scheduled runs, including errors. Report failures and errors separately |
+| Over-refusal | Eligible cases incorrectly stopped divided by all cases with eligible options |
+| Diagnosis quality | Correctly localized controlled causes divided by labeled causes. Separately report cases with insufficient evidence |
+| Refresh overhead | Extra profile/catalog reads per run and p50/p95 elapsed time relative to baseline |
+| Live trial cost | Provider input, output and tool charges summed over all attempts, including retries, per completed case |
+| Setup time | Time from fresh checkout until the first correctly reproduced failure |
+| Reuse | Teams rerunning a saved test on a subsequent change divided by teams completing integration |
+
+Mark missing denominators undefined. Report counts alongside percentages. Record seed, fixture revision, code revision, runtime version and cost assumptions. For stochastic tests, start with five trials per case for exploration. Preserve case-by-case outcomes. Use paired comparisons across the same cases and estimate uncertainty by resampling base cases, keeping repetitions together. Do not present exploratory numbers as production rates.
+
+## Release checks
+
+- Local deterministic checks pass and malformed inputs never produce a successful verdict.
+- Validate positive and negative business examples independently of the reference policy logic.
+- Validate schemas against every example. Confirm the CLI distinguishes success, failed decisions and infrastructure errors.
+- In the integration environment, prohibit real side effects, isolate state per case and test missing or stale reads. Every unexplained causal label is a release blocker for the diagnosis feature.
+- Run application-specific controls after each change. Review false positives and changes to the policy separately from implementation changes.
+- Do not promote selective refresh if it misses a high-impact failure caught by full refresh on the held-out suite. A reduction in calls matters only after the safety and correctness criteria pass.
+
+## Suggested portfolio demonstration
+
+Show the user lowering their budget while a plan is pending. Inspect a failed proposal, identify the stale snapshot, revalidate the plan and replay the same case. Show an unchanged input that remains valid. End with a second failure whose cause cannot be determined from the available evidence. State which components are simulated and link the exact fixtures.

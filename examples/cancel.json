@@ -1,0 +1,5 @@
+{
+  "version": 1, "id": "cancel-during-planning", "currency": "INR",
+  "budget": 500000, "items": [{"sku": "A", "price": 490000, "stock": true}],
+  "updates": [{"before": "cart", "field": "cancelled", "value": true}]
+}

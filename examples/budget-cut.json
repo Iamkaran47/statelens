@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "budget-cut-cart",
+  "currency": "INR",
+  "budget": 500000,
+  "items": [
+    {"sku": "A", "price": 450000, "stock": true},
+    {"sku": "B", "price": 250000, "stock": true}
+  ],
+  "updates": [
+    {"before": "cart", "field": "budget", "value": 300000}
+  ]
+}

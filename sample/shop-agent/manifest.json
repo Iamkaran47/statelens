@@ -1,0 +1,22 @@
+{
+  "adapters": [
+    "shop-shipped",
+    "shop-revalidating"
+  ],
+  "application": "sample_agent.shop (sample, not a pilot team's code)",
+  "executed": [
+    "sample_agent.shop search, plan and checkout code",
+    "statelens rules and evidence summary"
+  ],
+  "model_provider_calls": 0,
+  "network": "the sample and its doubles open no connections; tests block sockets",
+  "replayed": [],
+  "scripted": [
+    "case fixtures",
+    "FakeMemory",
+    "FakeCatalog",
+    "FakeCache",
+    "RecordingCart"
+  ],
+  "version": 1
+}

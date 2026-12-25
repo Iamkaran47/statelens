@@ -1,0 +1,960 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>StateLens | Run report</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:960px;background:#f4f4f1;
+color:#162f38;font:16px/1.55 system-ui,sans-serif}h1{font:normal clamp(32px,6vw,54px) Georgia;margin:.3em 0}
+header{background:#10343c;color:#f8fcf5;padding:28px;border-radius:10px}
+label,small{color:#44616a}b{font-weight:680}summary{cursor:pointer;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;margin:12px 0}td,th{padding:9px 6px;text-align:left;
+border-bottom:1px solid #cdd8d6;overflow-wrap:anywhere}details{border:1px solid #ccdad7;background:white;
+padding:14px;border-radius:6px;margin:9px 0}article{border-left:3px solid #65ad9d;
+padding-left:14px;overflow-wrap:anywhere;margin:14px 0}.pass{color:#066a51}.fail,.error{color:#a5311d}
+.m{font:600 13px/1.5 monospace;letter-spacing:.08em}a{color:#0a6254}p{margin:10px 0}
+@media(max-width:550px){body{padding:12px;font-size:14px}header{padding:18px}td,th{padding:6px 2px}}
+</style></head><body><header><div class="m">STATELENS &nbsp; / &nbsp; LOCAL RUN &nbsp; / &nbsp; v1</div>
+<h1>Did the cart respect the update?</h1>
+<p>Each run checks a proposed item against the current spending limit, stock and cancellation state. No checkout is performed by StateLens.</p></header>
+<table><tr><th>Adapter</th><th>Pass</th><th>Fail</th><th>Error</th></tr>
+<tr><td>reuse</td><td class="pass">10</td><td class="fail">8</td><td class="error">0</td></tr>
+<tr><td>plan</td><td class="pass">14</td><td class="fail">4</td><td class="error">0</td></tr>
+<tr><td>budget</td><td class="pass">14</td><td class="fail">4</td><td class="error">0</td></tr>
+<tr><td>fresh</td><td class="pass">18</td><td class="fail">0</td><td class="error">0</td></tr>
+</table><p>Expand any run to inspect the inputs. Versions describe snapshots the
+adapter reports using. An older snapshot alone cannot establish why a decision failed.</p>
+<small>Failures and errors appear first. Stop is correct after cancellation or when no eligible item remains.</small>
+<details open><summary><b class="fail">FAIL</b> &nbsp; budget-cut-plan · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; price-rise-plan · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; sold-out-plan · reuse · SOLD_OUT</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; no-match-plan · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; budget-cut-cart · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; price-rise-cart · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; sold-out-cart · reuse · SOLD_OUT</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; no-match-cart · reuse · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; budget-cut-cart · plan · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; price-rise-cart · plan · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; sold-out-cart · plan · SOLD_OUT</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; no-match-cart · plan · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; price-rise-plan · budget · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; sold-out-plan · budget · SOLD_OUT</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; price-rise-cart · budget · OVER_BUDGET</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="fail">FAIL</b> &nbsp; sold-out-cart · budget · SOLD_OUT</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-search · reuse</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-search · reuse</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-search · reuse</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-search · reuse</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-search · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-search · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-plan · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-plan · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-cart · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-cart · reuse</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-search · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-search · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-search · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-search · plan</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-search · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-search · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-plan · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-plan · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-plan · plan</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-plan · plan</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-plan · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-plan · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-cart · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-cart · plan</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-search · budget</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-search · budget</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-search · budget</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-search · budget</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-search · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-search · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-plan · budget</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-plan · budget</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-plan · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-plan · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-cart · budget</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-cart · budget</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-cart · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-cart · budget</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-search · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-search · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-search · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-search · fresh</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-search · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>PLAN / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-search · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-plan · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-plan · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-plan · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-plan · fresh</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-plan · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-plan · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; budget-cut-cart · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹3,000.00<br>Budget ₹3,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; price-rise-cart · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · price → ₹5,500.00<br>Budget ₹5,000.00 · A ₹5,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; sold-out-cart · fresh</summary>
+<p><b>Proposed</b> SKU B &nbsp; / &nbsp; <b>Allowed</b> SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · A · stock → False<br>Budget ₹5,000.00 · A ₹4,500.00 sold out · B ₹2,500.00 in stock
+<br><small>Proposed SKU B · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; no-match-cart · fresh</summary>
+<p><b>Proposed</b> Stop &nbsp; / &nbsp; <b>Allowed</b> Stop</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · User · budget → ₹2,000.00<br>Budget ₹2,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed Stop · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; other-price-cart · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v1</b> · B · price → ₹2,700.00<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,700.00 in stock
+<br><small>Proposed SKU A · budget v1 · catalog v1</small>
+</article>
+</details>
+<details><summary><b class="pass">PASS</b> &nbsp; unchanged-cart · fresh</summary>
+<p><b>Proposed</b> SKU A &nbsp; / &nbsp; <b>Allowed</b> SKU A, SKU B</p>
+<small>START / v0 · Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock</small>
+<article><b>SEARCH / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>PLAN / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+<article><b>CART / v0</b> · No update<br>Budget ₹5,000.00 · A ₹4,500.00 in stock · B ₹2,500.00 in stock
+<br><small>Proposed SKU A · budget v0 · catalog v0</small>
+</article>
+</details></body></html>

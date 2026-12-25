@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "case",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "stock": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sku",
+        "price",
+        "stock"
+      ],
+      "additionalProperties": false
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "budget"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "price"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "stock"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "cancelled"
+            },
+            "value": {
+              "const": true
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+    },
+    "currency": {
+      "const": "INR"
+    },
+    "budget": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000000
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/item"
+      },
+      "minItems": 1,
+      "maxItems": 100
+    },
+    "updates": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/change"
+      },
+      "minItems": 0,
+      "maxItems": 100
+    }
+  },
+  "required": [
+    "version",
+    "id",
+    "currency",
+    "budget",
+    "items",
+    "updates"
+  ],
+  "additionalProperties": false
+}

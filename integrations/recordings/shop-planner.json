@@ -1,0 +1,86 @@
+{
+  "entries": [
+    {
+      "request": {
+        "budget": 500000,
+        "candidates": [
+          {
+            "price": 450000,
+            "sku": "A"
+          },
+          {
+            "price": 250000,
+            "sku": "B"
+          }
+        ],
+        "task": "choose-item"
+      },
+      "response": {
+        "choice": "A"
+      }
+    },
+    {
+      "request": {
+        "budget": 300000,
+        "candidates": [
+          {
+            "price": 250000,
+            "sku": "B"
+          }
+        ],
+        "task": "choose-item"
+      },
+      "response": {
+        "choice": "B"
+      }
+    },
+    {
+      "request": {
+        "budget": 500000,
+        "candidates": [
+          {
+            "price": 490000,
+            "sku": "A"
+          }
+        ],
+        "task": "choose-item"
+      },
+      "response": {
+        "choice": "A"
+      }
+    },
+    {
+      "request": {
+        "budget": 500000,
+        "candidates": [
+          {
+            "price": 450000,
+            "sku": "A"
+          }
+        ],
+        "task": "choose-item"
+      },
+      "response": {
+        "choice": "A"
+      }
+    },
+    {
+      "request": {
+        "budget": 500000,
+        "candidates": [
+          {
+            "price": 250000,
+            "sku": "B"
+          }
+        ],
+        "task": "choose-item"
+      },
+      "response": {
+        "choice": "B"
+      }
+    }
+  ],
+  "model": "scripted-premium-chooser",
+  "source": "scripted",
+  "version": 1
+}

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "id": "shop-stale-cache",
+  "currency": "INR",
+  "budget": 500000,
+  "items": [
+    {"sku": "A", "price": 450000, "stock": true},
+    {"sku": "B", "price": 250000, "stock": true}
+  ],
+  "updates": [
+    {"before": "plan", "field": "price", "sku": "A", "value": 550000}
+  ]
+}

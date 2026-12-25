@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "manifest",
+  "description": "What a sample-agent run executed, scripted and replayed. Version 1. Contains no case data.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "application": {
+      "type": "string"
+    },
+    "adapters": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      },
+      "minItems": 1,
+      "maxItems": 4
+    },
+    "executed": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0,
+      "maxItems": 20
+    },
+    "scripted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 0,
+      "maxItems": 20
+    },
+    "replayed": {
+      "type": "array",
+      "maxItems": 4,
+      "minItems": 0,
+      "items": {
+        "type": "object",
+        "properties": {
+          "recording": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_./-]{1,200}$"
+          },
+          "model": {
+            "type": "string",
+            "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+          },
+          "source": {
+            "enum": [
+              "captured",
+              "scripted"
+            ]
+          },
+          "entries": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 500
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "recording",
+          "model",
+          "source",
+          "entries",
+          "sha256"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "model_provider_calls": {
+      "const": 0
+    },
+    "network": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "version",
+    "application",
+    "adapters",
+    "executed",
+    "scripted",
+    "replayed",
+    "model_provider_calls",
+    "network"
+  ],
+  "additionalProperties": false
+}
