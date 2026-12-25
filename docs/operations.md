@@ -11,7 +11,7 @@ Run from the extracted root. Python 3.11+ is the target. The default path is sta
 
 ## Live model runs
 
-Live runs send the synthetic case, the prompt and tool results to the provider. Credentials are found by the provider SDK and are never written by this project. Recordings contain full requests and responses; review them before sharing. Live output goes under `runs/`, which Git ignores, and is never overwritten.
+Live runs send the synthetic case, the prompt and tool results to the provider. The key is read from the environment variable you name, sent only to the base URL you give, and never written by this project. Redirects are not followed. Plain HTTP is accepted only for a server on the same machine. Recordings contain full requests and responses; review them before sharing. Live output goes under `runs/`, which Git ignores, and is never overwritten.
 
 ## CI and packaging
 

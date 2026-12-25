@@ -153,23 +153,26 @@ python3 -m integrations.tool_agent --replay runs/tool-agent   # exact replay of 
 python3 -m integrations.tool_agent --verify runs/tool-agent   # recompute verdicts and totals
 ```
 
-**No live model result exists yet.** The committed output in [sample/tool-agent-scripted](sample/tool-agent-scripted/report.html) comes from a deterministic script that never rereads unless told to. On 12 author-reviewed cases with one trial each, the original controller passes 5 and the guarded controller passes 12. That shows the evaluator and the fix work on a known weakness. It says nothing about how often a real model fails.
+**One small live run exists:** `openai/gpt-oss-20b` on Groq, 6 tuning cases, one trial each. The original passed 2 of 6 with 4 failures. The guarded version passed 5 of 6 with 1 execution error. One of its 3 gains (price rise) came from the model checking the price itself, not from the guard. This is a first look, not a failure rate; see [evaluation](docs/evaluation.md#three-separate-suites). The committed output in [sample/tool-agent-scripted](sample/tool-agent-scripted/report.html) comes from a deterministic script that never rereads unless told to. On 12 author-reviewed cases with one trial each, the original controller passes 5 and the guarded controller passes 12. That shows the evaluator and the fix work on a known weakness. It says nothing about how often a real model fails.
 
 The guarded version changes the application controller, not the prompt or model. Before dispatch it reads the profile and product again. If they differ from what the agent last saw, it holds the proposal and asks the agent to read again. It never picks an item itself.
 
-A live run calls the Anthropic API and costs money. Look up the current prices yourself; none are built in.
+**Live runs work with any provider** whose server offers OpenAI-compatible chat completions with tool calls. No provider package is needed. Give the base URL, the exact model name and the *name* of the environment variable that holds your key. Example with Groq:
 
 ```bash
-python3 -m pip install -e '.[live]'
-ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
-python3 -m integrations.tool_agent --live --model claude-opus-5-6 --split tuning --trials 3 \
-  --price-in USD_PER_MILLION --price-out USD_PER_MILLION --max-usd LIMIT --out runs/live-1
+export GROQ_API_KEY=...   # keep it out of the command line options and the repository
+python3 -m integrations.tool_agent --live --split tuning --out runs/live-1 \
+  --base-url https://api.groq.com/openai/v1 --api-key-env GROQ_API_KEY --model openai/gpt-oss-20b \
+  --price-in USD_PER_MILLION --price-out USD_PER_MILLION --max-usd LIMIT \
+  --max-output-tokens 2000 --call-interval-s 6 --deadline-s 400
 ```
 
-That is 6 cases, 3 trials and 2 versions: 36 runs. Each call is reserved at its worst-case cost first, and nothing is sent once the limit could be passed. Runs stopped by a limit count as errors in the denominator. See [contracts](docs/contracts.md#tool-agent-evaluation) for boundaries, formats and limits.
+Look up current prices and rate limits yourself; none are built in. Each call is reserved at its worst-case cost first, and nothing is sent once the limit could be passed. For an endpoint you know is free, replace the three price options with `--no-cost-limit`. `--max-total-calls` caps requests either way. If a server rejects `max_completion_tokens`, add `--token-param max_tokens`. The `.env` file is not read automatically. The native Anthropic API is also available with `--provider anthropic` after `pip install -e '.[anthropic]'`.
+
+`--split tuning` is 6 cases and 2 versions, so 12 runs per trial. Runs stopped by a limit count as errors in the denominator. See [contracts](docs/contracts.md#tool-agent-evaluation) for boundaries, formats and limits.
 
 ## Status
 
-The four reference strategies, the cheapest-item example and both sample agents are simulations or samples. No external application has been integrated. A live-model client is implemented and tested against a mock HTTP server, but has not been run against the provider. There is no production telemetry, runtime guardrail, automated root cause detector, payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
+The four reference strategies, the cheapest-item example and both sample agents are simulations or samples. No external application has been integrated. The live client has been run against one provider and one model, on 6 cases with one trial each. There is no production telemetry, runtime guardrail, automated root cause detector, payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
 
-**Progress** Three result sets exist and measure different things: the reference policies (10, 14, 14 and 18 of 18), the step-based sample app (12 of 18, then 18 of 18) and the tool-calling sample with a scripted stand-in (5 of 12, then 12 of 12). None is a live-model result. [docs/progress.md](docs/progress.md) records what was checked and what is blocked. P04 (comparison with an existing runner) is not started. P02, P07 and P08 need people: interviews, adoption and the pilot decision remain pending. The scorecard and scripts in [pilot](pilot/validation.md) cover them.
+**Progress** Three result sets exist and measure different things: the reference policies (10, 14, 14 and 18 of 18), the step-based sample app (12 of 18, then 18 of 18) and the tool-calling sample with a scripted stand-in (5 of 12, then 12 of 12). The live-model run above is a separate fourth set. [docs/progress.md](docs/progress.md) records what was checked and what is blocked. P04 (comparison with an existing runner) is not started. P02, P07 and P08 need people: interviews, adoption and the pilot decision remain pending. The scorecard and scripts in [pilot](pilot/validation.md) cover them.

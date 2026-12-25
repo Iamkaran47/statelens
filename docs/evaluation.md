@@ -37,7 +37,9 @@ Never merge or compare these totals.
 | Reference policies, 18 cases | Four fixed strategies | 10, 14, 14 and 18 of 18 |
 | Step-based sample app, same 18 cases | `sample_agent/shop.py` before and after its fix | 12 and 18 of 18 |
 | Tool-calling sample, 12 other cases | `sample_agent/tool_agent.py` with a scripted stand-in, one trial | Original 5 of 12, guarded 12 of 12 |
-| Tool-calling sample, live model | Same cases | Not run |
+| Tool-calling sample, live model | `openai/gpt-oss-20b` on Groq, 25 December 2026, 6 tuning cases, one trial | Original 2 pass, 4 fail, 0 error of 6. Guarded 5 pass, 0 fail, 1 error of 6 |
+
+Live detail: the original failed budget-cut, no-eligible, price-rise and cancelled. The guarded version passed the first three and ended cancelled with `MissingAction`: its proposal was held, it tried to abstain without rereading, that was held too, and it then stopped without an action. In budget-cut and no-eligible the guard held a stale proposal and the model replanned. In price-rise nothing was held; the model happened to check the price, so that difference is not evidence for the guard. The run made 55 provider calls, one of them failed. All 12 runs replay exactly. Its files are local and not committed.
 
 The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs. Report the holdout only after the agent is final.
 

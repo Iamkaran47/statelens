@@ -5,7 +5,7 @@
 - Added `statelens check --adapter` and `run_isolated`: one process per run, a hard deadline and process-group cleanup.
 - Added results v3 for workers that give no usable result. Results v1 and v2 are unchanged.
 - Added a tool-calling sample agent, 12 cases, exact turn replay, spending and call limits, and a static report.
-- Added an optional Anthropic client (`live` extra). It has been tested against a mock server only.
+- Added live runs against any OpenAI-compatible provider, with no extra package. An optional Anthropic client (`anthropic` extra) has been tested against a mock server only.
 - The wheel now contains the sample application, integrations and fixtures. Installs are checked outside the checkout.
 
 ## 0.1.0
