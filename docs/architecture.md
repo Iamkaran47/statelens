@@ -30,14 +30,32 @@ The loop advances exactly three times in search, plan, cart order. Updates happe
 | `statelens/rerun.py` | Controlled reruns, update minimization, diagnosis output | Changing diagnosis semantics |
 | `statelens/replay.py` | Recording format, normalized request matching, recorder | Changing replay semantics |
 | `statelens/export.py` | Proposed regression test as a diff, input validation | Changing the exported template |
+| `statelens/isolation.py`, `statelens/_worker.py` | One worker process per run, deadline, cleanup, recomputing worker results | Changing process handling |
 | `examples/adapter.py` | Independent example callable | Prototyping a new application integration |
 | `sample_agent/` | Sample shop assistant (shipped and corrected) and reviewed incidents | Changing the sample application |
 | `integrations/shop_agent.py` | Test doubles, cart recorder, timeouts, the adapter for the sample and the `--demo` quickstart | Changing the integration boundary |
+| `sample_agent/tool_agent.py` | Tool-calling sample: tools, argument checks, model loop, original and guarded controllers | Changing the tool-calling application |
+| `integrations/tool_agent.py` | Its boundaries, limits, cost ledger, recording, replay and evaluation files | Changing the tool-agent evaluation |
+| `integrations/tool_report.py` | Static report for that evaluation | Changing its presentation |
+| `integrations/providers/` | Optional live model client | Changing the provider call |
+| `scripts/` | Package and offline checks | Changing release checks |
 | `tests/` | Rule, integration and fixture regression tests | Every behavioral change |
 
 ### Why one process
 
 The first bottleneck is getting a reliable reproduction. Keeping snapshots local removes network timing and the need for queues, databases and accounts. Each run walks all items and updates at each of three boundaries. A report retains the three snapshots plus initial state. The parser currently bounds individual files, item count and update count. For large runs, stream one result per line and retain only necessary evidence.
+
+**Isolated runs.** `run_isolated` starts one process per case. The parent waits with a deadline, terminates the process group, then reads a size-limited result file that the worker renamed into place. It replays the reported decisions and reads through its own copy of the rules and accepts the result only if every field matches.
+
+```mermaid
+flowchart LR
+    P["Parent: case and deadline"] --> W["Worker: application, fakes, rules"]
+    W -->|"result file"| R["Parent: recompute and compare"]
+    P -->|"deadline"| K["Terminate process group"]
+    K --> E["Error, evidence unknown"]
+    R -->|"differs"| E
+    R -->|"same"| V["Pass or fail"]
+```
 
 ### Pilot integration boundary
 

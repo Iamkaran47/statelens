@@ -58,9 +58,9 @@ Exit codes: 0 when both expected outcomes are reproduced; 1 when any outcome dif
 
 **Design.** The initial Python adapter (`integrations/shop_agent.py`) keeps state changes, tool reads and the observed cart proposal easy to control in an offline regression. One adapter has been validated, against the sample app only.
 
-**Known limitation: timeouts.** Each application step runs in a worker thread with a 2-second limit. On a timeout the run is recorded as an error and the adapter refuses further steps. The fake clients and the cart recorder are then fenced: a late read, write or cart call from that worker raises inside the worker and is not recorded (`tests/test_shop_agent.py`, `test_timed_out_worker_cannot_act_later`). Python still cannot stop the thread, so a timed-out worker keeps using CPU until the process exits, and anything it does outside the provided clients is not contained. A general adapter guide for external applications will follow once worker termination (for example, a separate process) is implemented and verified.
+**Timeouts.** The quickstart and the direct `integrations.shop_agent` commands run each application step in a worker thread with a 2-second limit. On a timeout the run is an error and the fake clients refuse late calls, but Python cannot stop the thread. For your own code use `statelens check --adapter` (below), which runs each case in a separate process and terminates it.
 
-Follow-up work, not in v0.1: LangChain and LangGraph adapters, a hosted backend and a broader benchmark.
+Not included: LangChain and LangGraph adapters, a hosted backend and a broader benchmark.
 
 ## Five-minute walkthrough
 
@@ -86,6 +86,14 @@ python3 -m examples.adapter
 Expect exit 0. The fresh strategy picks B at ₹2,500. `runs/adapter/` contains results for the alternate Python adapter. View JSON for the complete input history. Each output directory is overwritten on reuse. Use separate folders for comparisons.
 
 ## Test an application
+
+```bash
+statelens check examples/budget-cut.json --adapter your_package.adapter:YourAdapter --timeout 30
+```
+
+This is the recommended path for your own adapter. Without installing, use `python3 -m statelens`. `YourAdapter` is built with no arguments, so read any configuration inside it. Each case runs in its own process. When the deadline passes, startup included, the process and its process group are terminated and the run is recorded as `WorkerTimeout` with unknown evidence. The parent recomputes the verdict from the reported decisions. Exit codes are 0 pass, 1 business failure, 2 error.
+
+This needs a POSIX system and is tested on Linux only. It limits time. It is **not a sandbox**: adapter code can still use your files and network, and a descendant that starts its own session is not stopped.
 
 Create a trusted Python adapter with `step(stage, state)`. See [integration](docs/integration.md) before exposing any live client. You can use this pattern in your own tests.
 
@@ -131,12 +139,37 @@ python3 -m statelens export sample_agent/incidents/budget-cut-stale-plan.json \
 python3 -m integrations.shop_agent --replay --both --out runs/replay
 ```
 
-With `--replay` the planner asks a model client to choose among search results, and the client serves frozen responses from `integrations/recordings/shop-planner.json`. A request that is not in the recording is an error, so an old answer is never reused for a changed prompt. That recording was written by a **scripted stand-in** (`ScriptedModel`), not captured from a real model. Regenerate it with `--record-model PATH CASES...`. Every run also writes `manifest.json`, which lists what was executed, scripted and replayed, with the recording's SHA-256. No model provider is ever called.
+With `--replay` the planner asks a model client to choose among search results, and the client serves frozen responses from `integrations/recordings/shop-planner.json`. A request that is not in the recording is an error, so an old answer is never reused for a changed prompt. That recording was written by a **scripted stand-in** (`ScriptedModel`), not captured from a real model. Regenerate it with `--record-model PATH CASES...`. Every run also writes `manifest.json`, which lists what was executed, scripted and replayed, with the recording's SHA-256. This command never calls a model provider.
 
 These runs use `run(..., observe=True)`, which writes results format v2. The doubles log every read with its source revision and returned revision. The report lists reads older than their source and evidence that is *consistent with* the failure. It does not claim a cause. Default runs and the CLI still write v1. See [contracts](docs/contracts.md#results-v2-observed-reads).
 
+## Tool-calling agent
+
+`sample_agent/tool_agent.py` is a second **sample**. Here a model decides each next call among `read_profile`, `search_catalog`, `get_product`, `propose_cart` and `abstain`, while the shopper or store changes between turns.
+
+```bash
+python3 -m integrations.tool_agent                            # scripted stand-in, offline
+python3 -m integrations.tool_agent --replay runs/tool-agent   # exact replay of the recorded turns
+python3 -m integrations.tool_agent --verify runs/tool-agent   # recompute verdicts and totals
+```
+
+**No live model result exists yet.** The committed output in [sample/tool-agent-scripted](sample/tool-agent-scripted/report.html) comes from a deterministic script that never rereads unless told to. On 12 author-reviewed cases with one trial each, the original controller passes 5 and the guarded controller passes 12. That shows the evaluator and the fix work on a known weakness. It says nothing about how often a real model fails.
+
+The guarded version changes the application controller, not the prompt or model. Before dispatch it reads the profile and product again. If they differ from what the agent last saw, it holds the proposal and asks the agent to read again. It never picks an item itself.
+
+A live run calls the Anthropic API and costs money. Look up the current prices yourself; none are built in.
+
+```bash
+python3 -m pip install -e '.[live]'
+ant auth login   # or set ANTHROPIC_API_KEY, ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+python3 -m integrations.tool_agent --live --model claude-opus-5-6 --split tuning --trials 3 \
+  --price-in USD_PER_MILLION --price-out USD_PER_MILLION --max-usd LIMIT --out runs/live-1
+```
+
+That is 6 cases, 3 trials and 2 versions: 36 runs. Each call is reserved at its worst-case cost first, and nothing is sent once the limit could be passed. Runs stopped by a limit count as errors in the denominator. See [contracts](docs/contracts.md#tool-agent-evaluation) for boundaries, formats and limits.
+
 ## Status
 
-The four strategies, the cheapest-item example and the sample shop assistant are simulations. No real application has been integrated yet. The CLI checks only built-in policies. For external application decisions use the Python API or a module like `integrations/shop_agent.py`. This release neither calls a model nor automatically intercepts an application. There is no production telemetry integration, runtime guardrail, automated root cause detector, live payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
+The four reference strategies, the cheapest-item example and both sample agents are simulations or samples. No external application has been integrated. A live-model client is implemented and tested against a mock HTTP server, but has not been run against the provider. There is no production telemetry, runtime guardrail, automated root cause detector, payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
 
-**Progress** The v0.1 quickstart (`--demo`) reproduces the sample incident and its fix and writes the report from the same runs. P01, P03, P05 and P06 are implemented against the sample assistant only. Parts of A2 (controlled reruns, update minimization), the regression exporter and frozen-response replay are implemented locally. A live model mode is not. P04 (comparison with an existing runner) needs that runner installed and is not started. P02, P07 and P08 need people: interviews, adoption and the pilot decision remain pending. The scorecard and scripts in [pilot](pilot/validation.md) cover them.
+**Progress** Three result sets exist and measure different things: the reference policies (10, 14, 14 and 18 of 18), the step-based sample app (12 of 18, then 18 of 18) and the tool-calling sample with a scripted stand-in (5 of 12, then 12 of 12). None is a live-model result. [docs/progress.md](docs/progress.md) records what was checked and what is blocked. P04 (comparison with an existing runner) is not started. P02, P07 and P08 need people: interviews, adoption and the pilot decision remain pending. The scorecard and scripts in [pilot](pilot/validation.md) cover them.

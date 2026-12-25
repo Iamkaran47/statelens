@@ -12,6 +12,7 @@ MODE_TEXT = {
 CSS = """.mode{font:600 14px/1.5 monospace;background:#fdf1dc;color:#162f38;padding:8px 10px;border-radius:6px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#e6efec;padding:10px;border-radius:6px}
 tr.change td{background:#e6efec}tr.held td{background:#fdf1dc}
+th,.scroll td:nth-child(2){overflow-wrap:normal;white-space:nowrap}
 """
 
 
@@ -56,12 +57,12 @@ def timeline(r):
                 rows.append(f'<tr class="change"><td>{e["turn"]}</td><td>Environment changed</td>'
                             f'<td>{escape(detail)}</td><td>v{e["revision"]}</td></tr>')
             continue
-        args = "" if e["arguments"] is None else json.dumps(e["arguments"], ensure_ascii=False)
+        args = "" if not e["arguments"] else json.dumps(e["arguments"], ensure_ascii=False)
         reads = []
         for i in e["reads"]:
             o = r["observations"][i]
-            got = "miss" if o["result"] == "miss" else f"returned v{o['returned_rev']}"
-            reads.append(f"{o['source']} {got} of v{o['source_rev']}" + (" (stale)" if i in stale else ""))
+            got = "miss" if o["result"] == "miss" else f"returned v{o['returned_rev']} of v{o['source_rev']}"
+            reads.append(f"{o['source']} {got}" + (" (stale)" if i in stale else ""))
         detail = " · ".join(x for x in (args, "captured: " + ", ".join(reads) if reads else "", e["outcome"]) if x)
         css = ' class="held"' if e["outcome"] == "HELD" else ' class="stale"' if set(e["reads"]) & stale else ""
         rows.append(f'<tr{css}><td>{e["turn"]}</td><td>{escape(e["tool"])}</td><td>{escape(detail)}</td>'

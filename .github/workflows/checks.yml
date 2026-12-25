@@ -42,3 +42,25 @@ jobs:
       - run: diff sample/shop-agent-replay/manifest.json runs/replay/manifest.json
       - run: python -m integrations.shop_agent --diagnose --out runs/diagnose
       - run: diff sample/shop-agent/diagnosis.json runs/diagnose/diagnosis.json
+      # Isolated runs and the tool-calling sample.
+      - name: Adapter in its own process, pass and expected failure
+        run: |
+          python -m statelens check integrations/cases/stale-plan.json --adapter integrations.shop_agent:FixedShopAgentAdapter
+          set +e
+          python -m statelens check integrations/cases/stale-plan.json --adapter integrations.shop_agent:ShopAgentAdapter
+          code=$?
+          set -e
+          test "$code" -eq 1
+      - run: python scripts/check_tool_agent.py
+      - run: python -m integrations.tool_agent
+      - run: diff -r sample/tool-agent-scripted runs/tool-agent --exclude recordings
+      - run: python scripts/check_package.py
+  provider:  # the real SDK against a mock HTTP server; no key and no provider call
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -e '.[live]'
+      - run: python -m unittest discover -s tests -p test_provider.py -v

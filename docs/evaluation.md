@@ -28,6 +28,19 @@ The two items start in stock at ₹4,500 and ₹2,500. Budget starts at ₹5,000
 
 These 72 outcomes include repeated no-change controls. The four policies operate on the same cases. Treat them as a deterministic regression matrix. Full refresh sees the same authority as the checker and is expected to pass. Two 14/18 policies fail different scenarios. Report failure type and timing alongside averages. A perfect score here provides no evidence about live-agent performance.
 
+## Three separate suites
+
+Never merge or compare these totals.
+
+| Suite | Subject | Current result |
+|---|---|---|
+| Reference policies, 18 cases | Four fixed strategies | 10, 14, 14 and 18 of 18 |
+| Step-based sample app, same 18 cases | `sample_agent/shop.py` before and after its fix | 12 and 18 of 18 |
+| Tool-calling sample, 12 other cases | `sample_agent/tool_agent.py` with a scripted stand-in, one trial | Original 5 of 12, guarded 12 of 12 |
+| Tool-calling sample, live model | Same cases | Not run |
+
+The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs. Report the holdout only after the agent is final.
+
 ## Alpha benchmark design
 
 Freeze hand-labeled inputs before policy tuning. Suggested starting set is 60 distinct scenarios across six families with ten scenarios per family. Include price, inventory, preferences, cancellation, mixed updates and controls. Include equal-to-budget, free items, missing alternatives and changed variants. Separate development and holdout sets by base catalog and case template. Keep timing variants grouped together to avoid leakage. Ask an independent reviewer to label eligibility and identify ambiguous scenarios. Document exclusions.

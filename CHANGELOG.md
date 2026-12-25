@@ -1,0 +1,13 @@
+# Changelog
+
+## 0.2.0 (unreleased)
+
+- Added `statelens check --adapter` and `run_isolated`: one process per run, a hard deadline and process-group cleanup.
+- Added results v3 for workers that give no usable result. Results v1 and v2 are unchanged.
+- Added a tool-calling sample agent, 12 cases, exact turn replay, spending and call limits, and a static report.
+- Added an optional Anthropic client (`live` extra). It has been tested against a mock server only.
+- The wheel now contains the sample application, integrations and fixtures. Installs are checked outside the checkout.
+
+## 0.1.0
+
+- Quickstart, observed reads (results v2), controlled reruns, regression export and scripted replay. Never published as a package.

@@ -79,6 +79,19 @@ The runner rejects a read with a future revision, a returned revision above the 
 
 These labels state what the doubles saw. They are not causes. A stale read can be harmless, and passing runs keep stale reads with an empty `consistent_with`. Confirm a cause with a controlled rerun that changes one thing. `Decision` revisions remain adapter assertions in v2.
 
+## Results v3: isolated worker failures
+
+`run_isolated` and `check --adapter` return the same v1 or v2 result as `run` when the worker completes. When it gives no usable result, the run has `"version": 3`, `status` `error`, `error.stage` `worker`, an empty timeline, null observations and unknown evidence. An envelope containing such a run has version 3. Shape: [results v3 schema](../schemas/results.v3.schema.json). The v1 and v2 schemas are unchanged.
+
+| `error.type` | Meaning |
+|---|---|
+| `WorkerTimeout` | The deadline passed, startup included |
+| `WorkerExit` | The worker ended without a result |
+| `WorkerImport` | The adapter could not be imported |
+| `WorkerOutput` | The result was too large, not valid JSON, or did not match the parent's recomputation |
+
+`--timeout` accepts a finite number above 0 and up to 3600. Cleanup normally adds up to 1 second for a worker that ignores termination; allow 3 seconds. An exception inside the adapter is still reported at its own stage in v1 or v2.
+
 ## Diagnosis v1: controlled reruns
 
 `statelens.rerun.controlled_rerun(case, factory_for, interventions, name, repeats=2)` runs the unmodified adapter `repeats` times, then once per intervention. `factory_for(None)` must build the unmodified adapter and `factory_for(label)` the adapter with exactly one change. Each intervention row compares status, violations and proposed SKU with the baseline: `unchanged`, `failure_removed`, `failure_changed`, `failure_introduced` or `inconclusive` (either run errored, or the baseline was unstable). The verdict is `changed_under_intervention`, `not_changed_by_any_intervention`, `no_failure` or `unknown` (no interventions, unstable or errored baseline, or every comparison inconclusive).
@@ -96,6 +109,22 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 `{"version": 1, "model": ID, "source": "captured" | "scripted", "entries": [{"request": {...}, "response": {...}}]}`. Files are capped at 256 KiB and 500 entries, with unique JSON keys, no floats and nesting at most 8 deep. Requests are normalized as sorted-key compact JSON and identified by SHA-256. Duplicate requests are refused. `statelens.replay.RecordedResponses(path).complete(request)` returns a fresh copy of the recorded response or raises `MissingRecording`, which the runner reports as an error with the stage. There is no nearest match and no fallback. `Recorder(inner)` writes a recording from another client and refuses a client that answers the same request differently. Mark `source` honestly: the sample recording is `scripted`.
 
 `integrations.shop_agent` also writes `manifest.json` per output folder, shape: [manifest schema](../schemas/manifest.schema.json). It names executed, scripted and replayed parts, the recording hash and zero provider calls. It holds no case data.
+
+## Tool-agent evaluation
+
+`python3 -m integrations.tool_agent` writes `evaluation.json`, `report.html`, one file per run in `runs/` and one per recording in `recordings/`. Live runs also write `ledger.jsonl`. Schemas: [tool-run](../schemas/tool-run.schema.json), [tool-recording](../schemas/tool-recording.schema.json) and [tool-evaluation](../schemas/tool-evaluation.schema.json), all version 1 and separate from the results formats.
+
+**Boundaries.** Cases use the v1 format. `search` updates apply before the first model turn. `plan` updates apply after the first turn with a successful `search_catalog`. `cart` updates apply after the next later turn with a successful read. Updates never land inside a turn. The action is judged against the state when it was dispatched. If the agent acts before a boundary, its updates are not applied and `changes_delivered` is false.
+
+**Events.** `events` lists boundaries and tool calls in order. `reads` indexes into `observations`, which the fake services record. Revisions are never shown to the agent. `HELD` is a proposal the guarded controller stopped; it stays in the log. `DISPATCHED` is the one cart action that is judged. A well-formed SKU that does not exist is dispatched and fails as `UNKNOWN_SKU`. Malformed arguments and unknown tools are returned to the agent as errors.
+
+**Errors.** Stopping without an action, two cart actions in one turn, truncation, refusal, malformed output, provider failure, any exhausted limit and a replay mismatch are errors. None is a pass or an abstention. Errors stay in the denominator.
+
+**Recordings.** Turn N is served only if the whole request N is identical, including model, settings, tool definitions and every earlier tool result. Leftover turns are also a mismatch. Unlike recording v1, finite floats are accepted. `source` is `captured` for live runs and `scripted` otherwise.
+
+**Unknown values.** Null means unknown or not measured. Token counts and cost are null outside live runs. Cost is also null when any call lacks usage; the ledger then keeps that call's reserved upper bound. Time is measured only in live runs, includes retries and backoff, and excludes process startup.
+
+**Exit codes.** 0 when every run has a verdict, including failing ones. 1 when a replay or `--verify` does not match. 2 for an input error or any execution error.
 
 ## Quickstart output (v0.1)
 
@@ -120,4 +149,4 @@ python3 -m statelens check examples/*.json --policy plan --out runs/plan
 
 `reuse` holds search inputs. `plan` refreshes both inputs at planning. `budget` refreshes only the budget at cart. `fresh` refreshes the full snapshot at cart. A `check` command returns 0 on all passes, 1 on any business failure and 2 on a runner, input or report error. Demo mode expects failing strategies and returns 0 if execution completes normally. Input errors can occur before any file is written. Never consume an old report after an error.
 
-Preserve the original case, agent code revision and environment alongside results. Rerunning a deterministic case is supported. Replaying recorded model responses is supported for adapters that inject `RecordedResponses`. Reconstructing real clocks and reproducing live model decisions are future features.
+Preserve the original case, agent code revision and environment alongside results. Rerunning a deterministic case is supported. Replaying recorded model responses is supported for adapters that inject `RecordedResponses`. Captured live turns can be replayed exactly; a new live call can still answer differently.

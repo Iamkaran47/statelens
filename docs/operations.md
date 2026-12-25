@@ -6,8 +6,12 @@ Run from the extracted root. Python 3.11+ is the target. The default path is sta
 
 1. Use synthetic, anonymous IDs for users, products, stores and proposals. No personal data, raw prompts, private catalog dumps, account tokens or employer logs. Keep all real purchase, payment, email and queue clients disconnected. A local adapter can still initiate network calls. Disable outbound connectivity in the test environment and use fake credentials for fake clients only.
 2. Create a new output directory per run. Both report formats contain raw fixture prices and SKUs. Adapter exception types are recorded. Input errors may include paths or invalid values. Treat local logs and reports as private. Ignore `runs/` and `private/` in version control. Review any artifact before sharing.
-3. For external code use a disposable isolated environment with resource limits, no host credentials and a process deadline. The starter supplies no sandbox, CPU limit, timeouts or external effect blocking.
+3. For external code use a disposable isolated environment with resource limits, no host credentials and a process deadline. `check --adapter` enforces a wall-clock deadline and process cleanup. It supplies no sandbox, CPU or memory limit, or blocking of external effects.
 4. Keep synthetic fixtures in the repo. Agree on a deletion date before accepting pilot artifacts and delete source, reports, caches and CI copies together. The pilot scorecard should contain no names or identifying traces.
+
+## Live model runs
+
+Live runs send the synthetic case, the prompt and tool results to the provider. Credentials are found by the provider SDK and are never written by this project. Recordings contain full requests and responses; review them before sharing. Live output goes under `runs/`, which Git ignores, and is never overwritten.
 
 ## CI and packaging
 
@@ -21,7 +25,7 @@ python -m pip install --no-deps dist/*.whl
 statelens check examples/*.json --policy fresh
 ```
 
-Use a clean dist folder. Wheel building may need access to setuptools and build tools. A checkout run avoids that dependency. Choose a project name, check the package registry, select a license and review dependencies before release. StateLens and statelens-pilot are working names. No package has been published.
+Use a clean dist folder. Wheel building may need access to setuptools and build tools. A checkout run avoids that dependency. `python3 scripts/check_package.py` builds both archives, installs each in a clean environment and uses it outside the checkout. The wheel installs top-level packages named `examples`, `integrations` and `sample_agent`, so install it in its own environment. Choose a project name, check the package registry, select a license and review dependencies before release. StateLens and statelens-pilot are working names. No package has been published.
 
 **Rollback.** Retain the previous wheel, schema version and clean synthetic case directory. Restore the prior version in a fresh environment and compare outputs on that version's fixtures. Never silently reinterpret historical results. Treat changes to policy meaning as versioned changes.
 
