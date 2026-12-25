@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = ("statelens", "pytest", "scenario")
 BOTS = ("agent", "fixed_agent", "guesses", "hangs")
 CASES = ("budget", "sold", "no")  # first word of each test id
-LIMIT = 30
+LIMIT = 45  # three 5-second StateLens deadlines plus a cold start need about 20
 PACKAGES = {"pytest": "9.2.0", "pytest-asyncio": "1.5.0", "langwatch-scenario": "2.0.0"}
 FINDS, OK, HUNG = ("failed", "failed", "passed"), ("passed",) * 3, ("hung",) * 3
 EXPECTED = {("statelens", "agent"): FINDS, ("statelens", "fixed_agent"): OK, ("statelens", "guesses"): FINDS,
@@ -37,10 +37,12 @@ def lines(tool):
 
 def outcomes(tool, bot):
     env = {k: v for k, v in os.environ.items() if not k.endswith("_API_KEY")}
-    env |= {"BOT": bot, "PYTHONPATH": os.pathsep.join((str(HERE), str(HERE.parent)))}
+    # Each tool loads only its own plugins. Scenario's are slow to import on a cold machine.
+    plugins = ["-p", "pytest_asyncio.plugin"] if tool == "scenario" else []
+    env |= {"PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1", "BOT": bot, "PYTHONPATH": os.pathsep.join((str(HERE), str(HERE.parent)))}
     with tempfile.TemporaryDirectory() as cwd:
         try:
-            done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", "-rA", "--tb=short",
+            done = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider", *plugins, "-rA", "--tb=short",
                                    str(HERE / f"with_{tool}")], cwd=cwd, env=env, capture_output=True, text=True,
                                   timeout=LIMIT)
         except subprocess.TimeoutExpired:
