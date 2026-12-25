@@ -54,6 +54,10 @@ jobs:
       - run: python scripts/check_tool_agent.py
       - run: python -m integrations.tool_agent
       - run: diff -r sample/tool-agent-scripted runs/tool-agent --exclude recordings
+      - name: Captured live run, verified and replayed without a provider call
+        run: |
+          python -m integrations.tool_agent --verify sample/tool-agent-live
+          python -m integrations.tool_agent --replay sample/tool-agent-live --out runs/live-replay
       - run: python scripts/check_package.py
   provider:  # the real SDK against a mock HTTP server; no key and no provider call
     runs-on: ubuntu-latest

@@ -1,6 +1,6 @@
 # Completion progress
 
-Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`. The earlier pilot plan stays in [plan.md](../plan.md). Everything below was run locally on Linux with Python 3.12 unless stated. Remote CI has not run on this work.
+Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`. The earlier pilot plan stays in [plan.md](../plan.md). Everything below was run locally on Linux with Python 3.12 unless stated. Remote CI also runs on every push.
 
 ## Audit
 
@@ -18,7 +18,7 @@ Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`.
 | E · Replay and limits | Tool-recording format, ledger, limits | `scripts/check_tool_agent.py`, and a replay in a namespace without a network | 24 of 24 scripted runs replayed. Changed requests, missing turns and extra turns fail | Captured recordings exist for one model only |
 | F · Evaluation | `integrations/tool_cases/`, `--verify` | `python3 -m integrations.tool_agent`, then `--verify` | Scripted: original 5 of 12, guarded 12 of 12. Edited files are detected | Author-reviewed expectations. One live trial per tuning case |
 | G · Report | `integrations/tool_report.py` | Chromium at 1100 and 390 px, keyboard | No page overflow, no network request, sections toggle by keyboard | One-minute reading target not tested with a person |
-| H · Release | README, docs, changelog, CI workflow | All workflow commands except runner setup, run locally. Tests also on Python 3.11 | Pass | Not pushed, tagged or published |
+| H · Release | README, docs, changelog, CI workflow | All workflow commands except runner setup, run locally. Tests also on Python 3.11 | Pass | The first remote run failed: an ignore rule had hidden 24 sample files. Fixed, then all three jobs passed |
 
 ## Release status
 
@@ -30,14 +30,14 @@ Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`.
 | Wheel and source archive work outside the checkout | Completed |
 | One model performs actual tool selection | Completed: `openai/gpt-oss-20b` through Groq |
 | A real observed failure or honest no-failure result | Completed: 4 of 6 original runs failed |
-| Corrective change and regression case documented | Completed. Live: the guard led to 2 corrected runs and 1 execution error, one trial each |
-| Exact replay and limits | Completed: 12 of 12 captured runs replayed offline |
-| Live evaluation with model, cases, trials, usage and errors | Partial: 12 of the 36 planned tuning runs. Holdout not run |
+| Corrective change and regression case documented | Completed. Live: 1 execution error in the first run led to a clearer message, and the 3 affected cases then passed, one trial each |
+| Exact replay and limits | Completed: 12 of 12 and 6 of 6 captured runs replayed offline |
+| Live evaluation with model, cases, trials, usage and errors | Partial: 12 of the 36 planned tuning runs, plus 6 runs after the fix. Holdout not run |
 | Reports and documentation match the implementation | Completed |
 | Local checks recorded | Completed |
-| Remote CI recorded | Unverified: needs a push |
-| Release and static demo published | Blocked: needs authorisation and a license choice |
-| Portfolio links and claims checked | Not started: depends on the release |
+| Remote CI recorded | Completed: [run 51776721465](https://github.com/Iamkaran47/statelens/actions/runs/51776721465) on `24e7eb1`, Python 3.11 and 3.12 plus the provider job |
+| Release and static demo published | v0.2.0 on GitHub under the MIT license, with a [static demo](https://iamkaran47.github.io/statelens/). Not on PyPI |
+| Portfolio links and claims checked | Repository claims checked. Links from outside pages are up to the owner |
 | Independent case review, pilots, adoption | Pending: needs people |
 
-The project is a release candidate for the offline tool. A real model run now exists. More trials, the held-out cases, remote CI and publication remain.
+Version 0.2.0 is a developer prototype. More live trials, the held-out cases, other models, independent review and outside users remain.
