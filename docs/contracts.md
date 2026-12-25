@@ -148,7 +148,7 @@ The expected outcome is stated in code (`DEMO_EXPECTED`), never read from a run.
 
 ```bash
 python3 -m statelens demo --out runs/demo
-python3 -m statelens check examples/*.json --policy plan --out runs/plan
+python3 -m statelens check examples/*.json --policy plan --out runs/plan   # exits 1: this strategy fails one case on purpose
 ```
 
 `reuse` holds search inputs. `plan` refreshes both inputs at planning. `budget` refreshes only the budget at cart. `fresh` refreshes the full snapshot at cart. A `check` command returns 0 on all passes, 1 on any business failure and 2 on a runner, input or report error. Demo mode expects failing strategies and returns 0 if execution completes normally. Input errors can occur before any file is written. Never consume an old report after an error.

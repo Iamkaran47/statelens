@@ -11,7 +11,7 @@ Open **`runs/quickstart/report.html`** in a browser. It is a single static file 
 1. **Before and after:** the budget going from ₹5,000 to ₹3,000, then the original and the corrected proposal side by side: the item the cart actually received, its price and the verdict.
 2. **What changed, step by step:** the fixture and the stage where the budget changed.
 3. **Evidence** (expand each version): every read, in order, with the source revision and the revision returned the application made. Rows tagged *captured* were logged by the fake clients, independent of the application. Versions tagged *claimed* are what the application reports about its own proposal. Missing evidence shows as *unknown*. In the original run, the checkout read a saved plan older than the budget change and no fresh budget read followed.
-4. **Controlled reruns:** for each case, which intervention removed the failure and which did not. Stale-plan passes only when the saved plan expires, stale-cache only when the cache expires, and `combined.json` fails under both (its gap is a missing price and stock check at checkout). The report describes the observed effect and leaves the cause open; a rerun shows what the outcome depends on, not a single proven cause.
+4. **Controlled reruns:** for each case, which intervention removed the failure and which did not. Stale-plan passes only when the saved plan expires, stale-cache only when the cache expires, and `examples/combined.json` fails under both (its gap is a missing price and stock check at checkout). The report describes the observed effect and leaves the cause open; a rerun shows what the outcome depends on, not a single proven cause.
 5. **Sample-app performance on scripted scenarios:** original 12/18, corrected 18/18 on the same 18 built-in cases (`statelens/cases.py`, `demo_cases`), with per-case results in `runs/quickstart/benchmark/results.json`. This uses the catalog-ranked planner because the scripted recording does not cover every case. It measures the sample fix, not any real agent.
 
 `python3 -m integrations.smoke` runs the same demo with network sockets blocked and checks the written JSON and HTML against the expected outcomes, the captured reads and a model-provider call count of zero. It also requires exit 1 on a fixture whose outcome differs. CI runs it on every push.
@@ -68,10 +68,10 @@ Expect exit 0. The fresh strategy picks B at ₹2,500. `runs/adapter/` contains 
 python3 -m integrations.shop_agent            # original version, expect exit 1
 python3 -m integrations.shop_agent --fixed    # corrected version, expect exit 0
 python3 -m integrations.shop_agent --both --out runs/shop-both
-python3 -m unittest tests.test_shop_regression -v
+python3 -m unittest discover -s tests -p test_shop_regression.py -v
 ```
 
-The original version (named `shipped` in file and class names) reuses its saved plan at checkout. On `integrations/cases/stale-plan.json` it proposes A at ₹4,500 after the budget dropped to ₹3,000 and fails with `OVER_BUDGET`. On `stale-cache.json` it proposes A from a cached search after A's price rose. The corrected version reads the profile and the planned item again at checkout and picks B. The no-change and irrelevant-change controls pass for both versions. On no-match (budget ₹2,000) the corrected version stops explicitly and the original still proposes A. `sample/shop-agent/` holds the reference output.
+The original version (named `shipped` in file and class names) reuses its saved plan at checkout. On `integrations/cases/stale-plan.json` it proposes A at ₹4,500 after the budget dropped to ₹3,000 and fails with `OVER_BUDGET`. On `integrations/cases/stale-cache.json` it proposes A from a cached search after A's price rose. The corrected version reads the profile and the planned item again at checkout and picks B. The no-change and irrelevant-change controls pass for both versions. On no-match (budget ₹2,000) the corrected version stops explicitly and the original still proposes A. `sample/shop-agent/` holds the reference output.
 
 ### Check a suspected cause and keep the test
 
@@ -116,7 +116,8 @@ The guarded version changes the application controller, not the prompt or model.
 
 ```bash
 export GROQ_API_KEY=...   # keep it out of the command line options and the repository
-python3 -m integrations.tool_agent --live --split tuning --out runs/live-1 \
+python3 -m integrations.tool_agent --live --out runs/live-1 integrations/tool_cases/set2/*.json \
+  --variants original,warned,guarded --temperature 1 --trials 3 \
   --base-url https://api.groq.com/openai/v1 --api-key-env GROQ_API_KEY --model openai/gpt-oss-20b \
   --price-in USD_PER_MILLION --price-out USD_PER_MILLION --max-usd LIMIT \
   --max-output-tokens 2000 --call-interval-s 6 --deadline-s 400
@@ -124,4 +125,4 @@ python3 -m integrations.tool_agent --live --split tuning --out runs/live-1 \
 
 Look up current prices and rate limits yourself; none are built in. Each call is reserved at its worst-case cost first, and nothing is sent once the limit could be passed. For an endpoint you know is free, replace the three price options with `--no-cost-limit`. `--max-total-calls` caps requests either way. If a server rejects `max_completion_tokens`, add `--token-param max_tokens`. The `.env` file is not read automatically. The native Anthropic API is also available with `--provider anthropic` after `pip install -e '.[anthropic]'`.
 
-`--split tuning` is 6 cases and 2 versions, so 12 runs per trial. Runs stopped by a limit count as errors in the denominator. See [contracts](contracts.md#tool-agent-evaluation) for boundaries, formats and limits.
+That is the second experiment: 8 cases and 3 versions, so 24 runs per trial and 72 in all. Without the case files, `--split tuning` or `--split holdout` selects the first experiment's cases, and `--variants` defaults to `original,guarded`. A live run never overwrites an existing folder, so choose a new `--out` each time. Runs stopped by a limit count as errors in the denominator. See [contracts](contracts.md#tool-agent-evaluation) for boundaries, formats and limits.

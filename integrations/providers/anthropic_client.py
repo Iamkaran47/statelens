@@ -1,4 +1,4 @@
-"""Optional Anthropic Messages API transport. Needs `pip install 'statelens-pilot[anthropic]'`.
+"""Optional Anthropic Messages API transport. From a clone: `pip install -e '.[anthropic]'`.
 
 Most servers need only openai_compatible.py. This one exists for the native Anthropic API.
 
