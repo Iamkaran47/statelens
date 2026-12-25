@@ -125,7 +125,7 @@ A run has `"version": 4` and differs from v2 as follows. Shape: [results v4 sche
 
 These stay errors when the application catches the exception. A worker that gives no usable result is still reported as v3.
 
-**What this does not prevent.** Adapter code runs in the same process as the sources and can reach their private state on purpose. An application that gets facts from a client that was never replaced leaves no read. `export` and the controlled reruns below accept only the older adapters.
+**What this does not prevent.** Adapter code runs in the same process as the sources and can reach their private state on purpose. An application that gets facts from a client that was never replaced leaves no read.
 
 ## Results v5: tool-calling agents
 
@@ -166,11 +166,13 @@ The parent process checks an isolated run by repeating its calls against its own
 
 `minimize_updates(case, factory)` removes one update at a time and keeps a removal only if status, violations and proposed SKU stay identical. It reports indexes into the original list. A passing baseline is not minimized.
 
+All three functions take `runner=run_env` or `runner=run_tools` for the newer kinds of adapter. `factory_for(label)` must still return your adapter with one change; StateLens has no ready-made interventions for them.
+
 `diagnose` combines both. `save_diagnoses` writes `diagnosis.json`, shape: [diagnosis schema](../schemas/diagnosis.schema.json). A removed failure means one cause under these inputs. It does not exclude other causes or prove a unique root cause. The sample adapter's interventions are `expire-cache` and `expire-plan-store`. Each treats derived-store entries older than the source as missing. They exist only for diagnosis and are off in ordinary runs.
 
 ## Regression export
 
-`python3 -m statelens export FIXTURE --out tests/test_x.py --adapter pkg.mod:Class [--fixed-adapter pkg.mod:Class] --expect-violation CODE [--expect-violation CODE] (--expect-sku SKU | --expect-stop)` prints a unified diff for a new test file and writes nothing. It exits 0 on success and 2 on refusal. It refuses absolute paths, `..`, characters outside `A-Za-z0-9_./-`, an output outside `tests/**/test_*.py` or one that already exists, an invalid fixture, unknown or duplicate codes, and a SKU not in the fixture. A stop must be expected as `MISSED_OPTION` and only a stop may be. Adapter references must be dotted identifiers without keywords. Values reach the generated file only through `repr()`, and the exporter never imports the adapters. The generated test asserts the shipped version fails exactly as stated and, if given, the fixed version passes.
+`python3 -m statelens export FIXTURE --out tests/test_x.py --adapter pkg.mod:Class [--fixed-adapter pkg.mod:Class] [--kind adapter|env|tools] --expect-violation CODE [--expect-violation CODE] (--expect-sku SKU | --expect-stop)` prints a unified diff for a new test file and writes nothing. Use `--kind env` for an `--env-adapter` class and `--kind tools` for a `--tool-agent` function. It exits 0 on success and 2 on refusal. It refuses absolute paths, `..`, characters outside `A-Za-z0-9_./-`, an output outside `tests/**/test_*.py` or one that already exists, an invalid fixture, unknown or duplicate codes, and a SKU not in the fixture. A stop must be expected as `MISSED_OPTION` and only a stop may be. Adapter references must be dotted identifiers without keywords. Values reach the generated file only through `repr()`, and the exporter never imports the adapters. The generated test asserts the shipped version fails exactly as stated and, if given, the fixed version passes.
 
 ## Recording v1: frozen model responses
 

@@ -21,10 +21,10 @@ Bad arguments and unknown tools return `{"error": ...}` so the model can recover
 ## 1. Install
 
 ```bash
-pip install "git+https://github.com/Iamkaran47/statelens.git"
+pip install "git+https://github.com/Iamkaran47/statelens.git@dc878f4106ca0567c927cf0331469346b5b13e3a"
 ```
 
-This installs the current `main`. Release 0.2.0 does not have `--tool-agent`.
+This installs one fixed commit, so your setup does not change by itself. It is newer than release 0.2.0, which does not have `--tool-agent`.
 
 ## 2. The agent under test
 

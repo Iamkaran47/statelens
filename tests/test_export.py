@@ -48,6 +48,17 @@ class Export(unittest.TestCase):
         result = self.load_and_run(*self.render())
         self.assertEqual((result.testsRun, len(result.failures), len(result.errors)), (2, 0, 0))
 
+    def test_newer_kinds_run_red_then_green(self):
+        lamp = "sample_agent/incidents/lamp.json"
+        shutil.copy(ROOT / "integrations/tool_cases/set2/budget-cut.json", self.root / lamp)
+        for kind, change in (("env", dict(adapter="env_targets:Sample", fixed_adapter="env_targets:FixedSample")),
+                             ("tools", dict(adapter="tool_targets:stale", fixed_adapter="tool_targets:rereads",
+                                            fixture=lamp, expect_sku="lamp-a"))):
+            result = self.load_and_run(*self.render(kind=kind, out=f"tests/test_{kind}.py", **change))
+            self.assertEqual((result.testsRun, len(result.failures), len(result.errors)), (2, 0, 0), kind)
+        with self.assertRaises(ValueError):  # a cart-timed case cannot run with a tool agent
+            self.render(kind="tools")
+
     def test_wrong_expectation_fails(self):
         result = self.load_and_run(*self.render(expect_sku="B"))
         self.assertEqual(len(result.failures), 1)

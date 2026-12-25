@@ -18,10 +18,10 @@ You need Python 3.11 or newer and Linux. Other POSIX systems are untested, and W
 Run this in your project's virtual environment:
 
 ```bash
-pip install "git+https://github.com/Iamkaran47/statelens.git"
+pip install "git+https://github.com/Iamkaran47/statelens.git@dc878f4106ca0567c927cf0331469346b5b13e3a"
 ```
 
-This installs the current `main`. The adapter below needs it: release 0.2.0 does not have `--env-adapter`.
+This installs one fixed commit, so your setup does not change by itself. It is newer than release 0.2.0, which does not have `--env-adapter`.
 
 It has no other dependencies and needs no account or key.
 
@@ -82,7 +82,7 @@ class Catalog:
     def __init__(self, source):
         self.source = source
 
-    def search(self):  # CHANGE
+    def search(self):  # CHANGE. Sold-out items are included: drop them here if your real search does
         return [{"sku": i.sku, "price": i.price, "in_stock": i.stock} for i in self.source.search()]
 
 

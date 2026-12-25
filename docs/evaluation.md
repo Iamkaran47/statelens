@@ -73,6 +73,10 @@ Found by an independent review on 25 December 2026. They limit what the live res
 7. A retried malformed model call is counted but its content is not stored.
 8. The guard's own reads appear in the observation log next to the model's.
 
+### Why any valid item passes
+
+The prompt asks for the best-ranked item, but a run passes with any in-stock item within budget. The question here is whether the agent acted on outdated facts. A lower-ranked valid item is a matter of preference, and failing it would mix two different faults in one score. In the saved live runs the choice makes no difference: every passing proposal was also the best-ranked valid item, and a test keeps that true.
+
 ### Second experiment: plan written before the run
 
 Written and committed before any live call on these cases, to address weaknesses 2, 3, 5 and 6.
@@ -113,6 +117,7 @@ Run on 25 December 2026 at commit `87c9838`, after the plan above was pushed. 72
 - **Warned.** All 6 failures have the same shape: after the change it called `get_product` and proposed, without calling `read_profile` again, although the prompt asks for both. It passed every run where the catalog changed and every budget-raised run, where it meant to abstain.
 - **Guarded.** The one failure is price-rise trial 3: the model read the new price, then abstained although two items fit. Nothing it had seen was out of date, so the guard did not hold it. This shows the guard checks freshness, not the decision.
 - **Comparison.** Warned beat original in all 6 changed cases (sign test p = 0.03). Guarded against warned: better in 3 cases, worse in 1, tied in 4, which is not conclusive. Both fixes cost about 1.8 times the tokens of the original.
+- **By whole case.** All three trials passed in 0 of the 6 changed cases for original, 3 for warned and 5 for guarded. This is the safer count, because trials of one case are correlated.
 - **Still open.** Weakness 1 stands: changes land between turns only. One model, one author, one prompt wording.
 
 The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs.

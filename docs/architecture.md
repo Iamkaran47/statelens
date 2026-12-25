@@ -84,7 +84,7 @@ The checker must be independent of the application's cached copy. The fake sourc
 
 ### A richer evidence model, not built
 
-Results v2, which is implemented, records each read with its source revision and returned revision ([contracts](contracts.md#results-v2-observed-reads)). The design below goes further and has not been built.
+Results v2, which is implemented, records each read with its source revision and returned revision ([contracts](contracts.md#results-v2-observed-reads)). The design below goes further and has not been built. It will stay a design until a real application shows a failure that the current read log cannot explain.
 
 Keep facts in an append-only case log. Add stable case, event and observation IDs. Each source revision belongs to a field scope such as `shop/market/variant/price`. Record both effective time and logical arrival order. An event affects an action only if it has arrived and is effective by that action's boundary. Distinct equal-time conflicts require explicit resolution or an unknown verdict. Ambiguous precedence cannot be settled by an LLM guess.
 

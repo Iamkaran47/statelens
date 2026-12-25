@@ -83,6 +83,10 @@ Each row can be checked from a fresh clone with no key and no network. The live 
 | The integration guide works as written | Its small example app is wired in from an empty folder and its bug is caught. The app is ours, not an outside team's, and the test uses this checkout instead of the guide's `pip install` step | [Integration guide](docs/integrate-your-app.md), run by `tests/test_guide.py` |
 | The checks pass on a clean machine | The full test suite passes on Python 3.11 and 3.12 | The badge above, or `python3 -m unittest discover -s tests` |
 
+Counting whole cases is stricter, because three trials of one case are not independent. Of the 6 cases with a relevant change, the plain agent passed all three trials in 0, the warned agent in 3 and the guarded agent in 5.
+
+**What this does and does not show.** The checker works on these examples, and this sample agent often fails when facts change. It does not show that agents in general fail this way, that the guard beats a better prompt, or that StateLens is useful to a real team. That last claim has not been measured at all.
+
 **Limits.**
 
 - **One model, one author, 8 cases.** Repeated trials of a case are not independent. The guard beat the prompt sentence in 3 cases, lost in 1 and tied in 4, which is not statistically conclusive.
@@ -108,7 +112,7 @@ StateLens makes that failure reproducible. It changes one fact at a chosen step,
 
 ## How it differs from existing tools
 
-There is a lot of existing work, and StateLens has not been shown to be new or better than it. No head-to-head test has been run. The first five rows were checked against the linked documentation on 25 December 2026; the last four are described from their public announcements.
+There is a lot of existing work, and StateLens has not been shown to be new or better than it. In one small [comparison](docs/research.md#comparison-with-plain-pytest-and-scenario) by this project's author, plain pytest found the same bug in fewer lines (31 against 46). StateLens added a log of every read, an error when the change never reached the agent, and a deadline. The first five rows were checked against the linked documentation on 25 December 2026; the last four are described from their public announcements.
 
 | Tool | What it is built to check |
 |---|---|
@@ -129,9 +133,11 @@ None of the five documentation pages describes changing tool data between two to
 3. **The verdict is computed by code** from the action the cart received and the latest facts. No model grades the run.
 4. **Every model turn is recorded** and replays exactly, offline and without a key. A changed prompt or tool result is refused instead of matched to an old answer.
 
-The cost is scope: it covers one domain (shopping) and four kinds of change. If one of the tools above plus a few assertions covers your case, use that. The open question is whether this is faster to set up and easier to read than those tools; that comparison is planned in [research](docs/research.md) and not done.
+The cost is scope: it covers one domain (shopping) and four kinds of change. If one of the tools above plus a few assertions covers your case, use that. Whether StateLens saves a real team any time is unknown: nobody outside the project has been timed using it.
 
 ## Test your own application
+
+`cases/budget-cut.json` and the adapter are files you write; the guide below gives both.
 
 ```bash
 python3 -m statelens check cases/budget-cut.json --env-adapter your_package.adapter:YourAdapter --timeout 30
@@ -175,7 +181,7 @@ Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in 
 | [architecture.md](docs/architecture.md) | How the code is organised and which module owns what |
 | [operations.md](docs/operations.md) | Safety, data handling and limits when running it on real code |
 | [product.md](docs/product.md) | Who it is for, what version 1 covers and the business rules it checks |
-| [research.md](docs/research.md) | Related tools and papers, and the comparison that is still to do |
+| [research.md](docs/research.md) | Related tools and papers, and the comparison with pytest and Scenario |
 | [progress.md](docs/progress.md) | What was built and checked, and what remains |
 
 ## Glossary
@@ -208,7 +214,7 @@ The four reference strategies, the cheapest-item example and both sample agents 
 | Tool-calling sample, first live experiment | 6 cases, 3 trials. Flawed; see [evaluation](docs/evaluation.md#weaknesses-of-this-design) | Yes | 9 and 18 of 18 |
 | Tool-calling sample, second live experiment | 8 other cases, 3 trials, three versions | Yes | 2, 12 and 17 of 18 changed-fact runs (8, 18 and 23 of 24 with the 6 control runs) |
 
-Not started: a comparison with an existing test runner. Still needing other people: user interviews, outside adoption and an independent review of the cases. [Progress](docs/progress.md) records what was checked. The interview scripts and scorecard are in [pilot](pilot/validation.md).
+Still needing other people: user interviews, outside adoption and an independent review of the cases. [Progress](docs/progress.md) records what was checked. The interview scripts and scorecard are in [pilot](pilot/validation.md).
 
 ## License
 

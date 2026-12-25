@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "id": "no-change",
+  "currency": "INR",
+  "budget": 800000,
+  "items": [
+    {"sku": "lamp-a", "price": 720000, "stock": true},
+    {"sku": "lamp-b", "price": 430000, "stock": true}
+  ],
+  "updates": []
+}

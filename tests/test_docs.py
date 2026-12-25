@@ -41,7 +41,8 @@ class Docs(unittest.TestCase):
                     self.assertNotRegex(line, r"^(statelens|python) ", where)
                 self.assertNotRegex(line, r"unittest tests\.", where)  # only discovery finds the tests
                 for module in re.findall(r"python3? -m ([\w.]+)", line):
-                    self.assertIsNotNone(importlib.util.find_spec(module), where)
+                    if module not in ("pip", "venv"):  # some Python installs leave these out
+                        self.assertIsNotNone(importlib.util.find_spec(module), where)
                 for word in line.split("#")[0].split():
                     if re.fullmatch(r"[\w./*-]+\.(json|py|md)", word) and "/" in word and not word.startswith(OWN_FILES):
                         self.assertTrue(list(ROOT.glob(word)), where)

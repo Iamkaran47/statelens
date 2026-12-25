@@ -8,6 +8,8 @@ Two tools, both deterministic and local:
   under these inputs, not proof of a unique root cause.
 * `minimize_updates` removes updates one at a time while the same failure still reproduces.
 
+Pass `runner=run_env` or `runner=run_tools` for those kinds of adapter.
+
 Nothing here edits a case file or the checker's rules.
 """
 from dataclasses import asdict, replace
@@ -15,6 +17,7 @@ from pathlib import Path
 import json
 
 from .cases import Case, identifier
+from .report import chosen
 from .runner import run
 
 NOTE = ("Each intervention changes one thing. An outcome that changes under an intervention is "
@@ -24,7 +27,7 @@ NOTE = ("Each intervention changes one thing. An outcome that changes under an i
 def _proposed(result):
     if result["status"] == "error":
         return None
-    return result["timeline"][-1]["decision"]["sku"]
+    return chosen(result)
 
 
 def _outcome(result):
@@ -46,7 +49,7 @@ def _compare(base, other):
     return "failure_introduced"
 
 
-def controlled_rerun(case: Case, factory_for, interventions, name="custom", repeats=2) -> dict:
+def controlled_rerun(case: Case, factory_for, interventions, name="custom", repeats=2, runner=run) -> dict:
     """factory_for(None) builds the unmodified adapter. factory_for(label) builds it with one
     intervention. The baseline runs `repeats` times. An unstable baseline makes every comparison
     inconclusive."""
@@ -56,12 +59,12 @@ def controlled_rerun(case: Case, factory_for, interventions, name="custom", repe
         raise ValueError("duplicate intervention")
     if not 2 <= repeats <= 10:
         raise ValueError("repeats must be 2-10")
-    runs = [_outcome(run(case, factory_for(None), name)) for _ in range(repeats)]
+    runs = [_outcome(runner(case, factory_for(None), name)) for _ in range(repeats)]
     base = runs[0]
     stable = all(r == base for r in runs[1:])
     rows = []
     for label in labels:
-        other = _outcome(run(case, factory_for(label), name))
+        other = _outcome(runner(case, factory_for(label), name))
         rows.append({"intervention": label, **other,
                      "comparison": _compare(base, other) if stable else "inconclusive"})
     removed_by = [r["intervention"] for r in rows if r["comparison"] == "failure_removed"]
@@ -79,11 +82,11 @@ def controlled_rerun(case: Case, factory_for, interventions, name="custom", repe
             "interventions": rows, "failure_removed_by": removed_by, "verdict": verdict}
 
 
-def minimize_updates(case: Case, factory, name="custom") -> dict:
+def minimize_updates(case: Case, factory, name="custom", runner=run) -> dict:
     """Greedy one-at-a-time removal. Keeps a removal only when status, violations and the proposed
     SKU stay identical. Returns indexes into the original update list."""
     identifier(name)
-    target = _outcome(run(case, factory, name))
+    target = _outcome(runner(case, factory, name))
     if target["status"] != "fail":
         return {"case": case.id, "adapter": name, "reproduced": False,
                 "kept": None, "removed": None, "minimal_updates": None}
@@ -91,16 +94,16 @@ def minimize_updates(case: Case, factory, name="custom") -> dict:
     for index in list(kept):
         trial = [i for i in kept if i != index]
         candidate = replace(case, updates=tuple(case.updates[i] for i in trial))
-        if _same(_outcome(run(candidate, factory, name)), target):
+        if _same(_outcome(runner(candidate, factory, name)), target):
             kept = trial
     return {"case": case.id, "adapter": name, "reproduced": True, "kept": kept,
             "removed": [i for i in range(len(case.updates)) if i not in kept],
             "minimal_updates": [asdict(case.updates[i]) for i in kept]}
 
 
-def diagnose(case: Case, factory_for, interventions, name="custom", repeats=2) -> dict:
-    out = controlled_rerun(case, factory_for, interventions, name, repeats)
-    out["minimized"] = minimize_updates(case, factory_for(None), name)
+def diagnose(case: Case, factory_for, interventions, name="custom", repeats=2, runner=run) -> dict:
+    out = controlled_rerun(case, factory_for, interventions, name, repeats, runner)
+    out["minimized"] = minimize_updates(case, factory_for(None), name, runner)
     out["version"] = 1
     return out
 

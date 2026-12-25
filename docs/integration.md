@@ -2,7 +2,7 @@
 
 **New here?** Start with the step-by-step guide, [Test your own shopping agent](integrate-your-app.md). This page explains the design behind it.
 
-**Two kinds of adapter.** The guide uses `--env-adapter`: StateLens owns the fake services and the read log, and the adapter never receives the facts ([contract](contracts.md#results-v4-sources-owned-by-statelens)). This page describes the older `--adapter` kind, where you write the doubles yourself and are trusted to use `state` only to update them. It remains supported, and the bundled samples, `export` and controlled reruns still use it. Choose it only if you need those or full control of the doubles.
+**Two kinds of adapter.** The guide uses `--env-adapter`: StateLens owns the fake services and the read log, and the adapter never receives the facts ([contract](contracts.md#results-v4-sources-owned-by-statelens)). This page describes the older `--adapter` kind, where you write the doubles yourself and are trusted to use `state` only to update them. It remains supported, and the bundled samples still use it. Choose it only if you need full control of the doubles.
 
 **Implemented sample.** `integrations/shop_agent.py` follows this guide for the sample assistant in `sample_agent/shop.py`. Tests: `tests/test_shop_agent.py` (integration), `tests/test_evidence.py` (captured reads) and `tests/test_shop_regression.py` (kept regression). Executed: the sample assistant's real search, plan and checkout code. Scripted: the fixtures and all four test doubles. Replayed: planner choices under `--replay`, from a recording written by a scripted stand-in. No model provider is called. A pilot team's application has not been integrated. `--demo` is the quickstart for this sample (see README).
 

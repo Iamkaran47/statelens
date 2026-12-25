@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `export` (`--kind env` or `tools`), controlled reruns and case minimization now work with the new kinds of adapter.
+- The guides install a fixed commit instead of `main`.
+- Added a comparison with plain pytest and Scenario on the same agent and bug, and pass counts by whole case for the second live experiment.
 - Added `check --tool-agent`, `run_tools` and results v5: test any tool-calling agent that runs its own loop. Changes are timed by tool calls, not model turns. A guide covers it, with recipes for LangChain and the OpenAI Agents SDK that CI runs with scripted models.
 - Added `check --env-adapter`, `run_env` and results v4: StateLens owns the fake profile, catalog, cache, plan store and cart, logs every read itself and never gives the adapter the facts. Existing adapters and formats v1 to v3 are unchanged.
 - The integration guide now uses this adapter. Older-style reports say that reads were logged by the adapter's own doubles.

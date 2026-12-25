@@ -146,3 +146,25 @@ class Output(unittest.TestCase):
     def test_sample_matches(self):
         data = json.loads((ROOT / "sample/shop-agent/diagnosis.json").read_text())
         self.assertEqual(errors(data, SCHEMA), [])
+
+
+class NewerAdapters(unittest.TestCase):
+    def test_env_adapter(self):
+        import env_targets as t
+        from statelens import run_env
+
+        class NoCache(t.Sample):  # the one change: nothing is ever served from the cache
+            def __init__(self, env):
+                env.cache.get = lambda key: None
+                super().__init__(env)
+        d = diagnose(case("stale-cache"), lambda label: NoCache if label else t.Sample, ["no-cache"], runner=run_env)
+        self.assertEqual((d["verdict"], d["failure_removed_by"]), ("changed_under_intervention", ["no-cache"]))
+        self.assertTrue(d["minimized"]["reproduced"])
+        self.assertEqual(errors({"version": 1, "note": "x", "diagnoses": [d]}, SCHEMA), [])
+
+    def test_tool_agent_minimization_drops_the_irrelevant_change(self):
+        import tool_targets as t
+        from statelens import parse, run_tools
+        data = json.loads((ROOT / "integrations/tool_cases/set2/budget-cut.json").read_text())
+        data["updates"].insert(0, {"before": "plan", "field": "price", "sku": "lamp-d", "value": 980000})
+        self.assertEqual(minimize_updates(parse(data), t.stale, runner=run_tools)["kept"], [1])

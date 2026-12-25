@@ -5,7 +5,7 @@ from .cases import demo_cases, load_case
 from .runner import POLICIES, Reference, run
 from .report import save
 from .isolation import DEFAULT_TIMEOUT, check_target, check_timeout, run_isolated
-from .export import proposed_diff, render_test
+from .export import KINDS, proposed_diff, render_test
 
 
 def main(args=None):
@@ -31,6 +31,8 @@ def main(args=None):
     export.add_argument("fixture", help="reviewed v1 case, relative to the project")
     export.add_argument("--out", required=True, help="proposed test path, tests/**/test_*.py")
     export.add_argument("--adapter", required=True, help="shipped version, package.module:Class")
+    export.add_argument("--kind", choices=tuple(KINDS), default="adapter",
+                        help="env for an --env-adapter class, tools for a --tool-agent function")
     export.add_argument("--fixed-adapter", help="corrected version, package.module:Class")
     export.add_argument("--expect-violation", action="append", required=True,
                         help="reviewed violation code; repeat for two")
@@ -42,7 +44,7 @@ def main(args=None):
         try:
             path, source = render_test(opts.fixture, opts.out, opts.adapter, opts.expect_violation,
                                        None if opts.expect_stop else opts.expect_sku,
-                                       opts.fixed_adapter)
+                                       opts.fixed_adapter, kind=opts.kind)
         except (OSError, ValueError, RecursionError) as exc:
             print(f"Export refused ({type(exc).__name__}): {exc}", file=sys.stderr)
             return 2

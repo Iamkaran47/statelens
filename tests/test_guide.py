@@ -62,6 +62,11 @@ class Guide(unittest.TestCase):
                 if code:
                     self.assertEqual(done.stdout, expected)
 
+    def test_both_guides_install_the_same_fixed_version(self):
+        installs = {COMMANDS[0], read("test-your-tool-agent.md")[2][0]}
+        self.assertEqual(len(installs), 1)
+        self.assertRegex(installs.pop(), r'statelens\.git@([0-9a-f]{40}|v\d+\.\d+\.\d+)"$')
+
     def test_listed_updates_are_valid(self):
         from statelens import parse
         updates = [json.loads(u) for u in re.findall(r"^\|[^|]+\| `(\{.*?\})` \|$", GUIDE, re.M)]

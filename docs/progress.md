@@ -19,7 +19,7 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | F · Evaluation | `integrations/tool_cases/`, `--verify` | `python3 -m integrations.tool_agent`, then `--verify` | Scripted: original 5 of 12, guarded 12 of 12. Edited files are detected | Author-reviewed expectations. One live trial per tuning case, three per held-out case |
 | G · Report | `integrations/tool_report.py` | Chromium at 1100 and 390 px, keyboard | No page overflow, no network request, sections toggle by keyboard | One-minute reading target not tested with a person |
 | H · Release | README, docs, changelog, CI workflow | All workflow commands except runner setup, run locally. Tests also on Python 3.11 | Pass | The first remote run failed: an ignore rule had hidden 24 sample files. Fixed, then all three jobs passed |
-| Adapter without facts | `statelens/env.py`, results v4 schema | `tests/test_env.py`, `tests/test_guide.py` | The sample app gives the same verdict through both kinds of adapter on all 18 cases (12, then 18 pass). Cart misuse is an error even when the app hides it. A forged verdict is rejected | Same process, so deliberate cheating is possible. `export` and controlled reruns do not support it yet |
+| Adapter without facts | `statelens/env.py`, results v4 schema | `tests/test_env.py`, `tests/test_guide.py` | The sample app gives the same verdict through both kinds of adapter on all 18 cases (12, then 18 pass). Cart misuse is an error even when the app hides it. A forged verdict is rejected | Same process, so deliberate cheating is possible |
 | Your own tool-calling agent | `statelens/tools.py`, results v5 schema | `tests/test_tools.py`, `tests/test_guide.py`, `tests/test_frameworks.py` | On the 8 lamp cases the bundled agent gets the same verdicts through this contract as through its own harness. LangChain and OpenAI Agents SDK recipes ran | Frameworks ran with scripted models only. No outside team's agent has been tested |
 
 ## Release status
@@ -40,6 +40,8 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | Remote CI recorded | Passes on Python 3.11 and 3.12 plus the provider job; see the [checks](https://github.com/Iamkaran47/statelens/actions/workflows/checks.yml) |
 | Release and static demo published | [v0.2.0](https://github.com/Iamkaran47/statelens/releases/tag/v0.2.0) on GitHub under the MIT license, with a [static demo](https://iamkaran47.github.io/statelens/). Not on PyPI |
 | Portfolio links and claims checked | Repository claims checked. Links from outside pages are up to the owner |
+| Comparison with other tools | Done by the author for plain pytest and Scenario: pytest finds the same bug in fewer lines ([research](research.md#comparison-with-plain-pytest-and-scenario)) |
+| Usefulness to developers | Not measured. No outside person has been timed |
 | Independent case review, pilots, adoption | Pending: needs people |
 
 Version 0.2.0 is a developer prototype. More tuning trials, other models, new held-out cases, independent review and outside users remain.
