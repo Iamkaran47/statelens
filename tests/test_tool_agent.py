@@ -105,6 +105,28 @@ class Regression(unittest.TestCase):
             record, *_ = play("price-rise", *steps[:2], reply(PROFILE), steps[2], variant=variant)
             self.assertEqual(record["violations"], ["OVER_BUDGET"], variant)
 
+    def test_held_message_names_the_reads_and_reveals_nothing(self):
+        """Live incident: the model took HELD for a malformed call and gave up without rereading."""
+        def held(case, *steps):
+            _, transport, *_ = play(case, *steps, reply(PROFILE), variant="guarded", max_turns=len(steps) + 1)
+            result = transport.requests[len(steps)]["messages"][-1]["content"][-1]
+            self.assertTrue(result["is_error"])
+            return json.loads(result["content"])
+        stop = reply(call("abstain", {"reason": "blocked"}))
+        first = held("cancelled", reply(PROFILE, SEARCH), reply(buy()))
+        self.assertEqual((first["error"], first["call_next"]), ("HELD", ["read_profile"]))
+        self.assertIn("Call read_profile now", first["message"])
+        self.assertIn("arguments were valid", first["message"])
+        again = held("cancelled", reply(PROFILE, SEARCH), reply(buy()), stop)
+        self.assertEqual(again["call_next"], ["read_profile"])  # stopping early gets the same instruction
+        price = held("late-price-rise", reply(PROFILE, SEARCH), reply(PROFILE), reply(buy()))
+        self.assertEqual(price["call_next"], ["get_product"])
+        raised = held("budget-raised", reply(PROFILE, call("search_catalog", {"max_price_paise": 200000}, "s")),
+                      reply(PROFILE), stop)
+        self.assertEqual(raised["call_next"], ["search_catalog"])
+        for body in (first, again, price, raised):  # no new value, no suggested item
+            self.assertNotRegex(json.dumps(body), r"\d|kettle|cancelled")
+
     def test_stale_cache_is_observed(self):
         again = reply(call("search_catalog", {"max_price_paise": 300000}, "s2"))
         first = reply(PROFILE, call("search_catalog", {"max_price_paise": 300000}, "s"))

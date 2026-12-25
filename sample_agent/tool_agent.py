@@ -193,6 +193,10 @@ class ToolShopAgent:
         return "DISPATCHED", None
 
 
+# What to read again. The held message names the tool only: no new value and no suggested item.
+REREAD = {"profile": "read_profile", "product": "get_product", "catalog": "search_catalog"}
+
+
 def _facts(item):
     return None if item is None else (item.price, item.in_stock)
 
@@ -206,8 +210,11 @@ class GuardedToolShopAgent(ToolShopAgent):
 
     def _hold(self, changed):
         self.skip_cache = True  # later searches must not serve pre-change results
-        return "HELD", {"error": "HELD", "changed_or_unread": changed,
-                        "message": "Nothing was done. Read these again, then decide."}
+        tools = [REREAD[c] for c in changed]
+        return "HELD", {"error": "HELD", "call_next": tools, "message": (
+            f"Your action was not carried out. The arguments were valid, but the {' and '.join(changed)} "
+            "information you used is out of date or was never read. The task is still open. "
+            f"Call {' and '.join(tools)} now, then use the new results to call propose_cart or abstain.")}
 
     def _propose_cart(self, sku):
         changed = ["profile"] if self._profile_changed() else []
