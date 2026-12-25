@@ -1,4 +1,4 @@
-include README.md AGENTS.md plan.md CHANGELOG.md
+include README.md AGENTS.md CHANGELOG.md
 graft docs
 graft examples
 graft integrations

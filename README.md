@@ -2,7 +2,7 @@
 
 Test whether an agent proposes an eligible cart item after its inputs change. A local Python application can supply its decision logic via three synchronous callbacks. This folder includes a working test runner, deterministic fixtures, a sample report and a plan for testing adoption.
 
-**Start with [plan.md](plan.md).** Use Python 3.11+ from this directory. The source checkout runs offline without installing packages. No account, LLM key, Docker or database is needed. A sample report is available in [sample/report.html](sample/report.html); the quickstart report is in [sample/quickstart/report.html](sample/quickstart/report.html).
+Use Python 3.11+ from this directory. The source checkout runs offline without installing packages. No account, LLM key, Docker or database is needed. A sample report is available in [sample/report.html](sample/report.html); the quickstart report is in [sample/quickstart/report.html](sample/quickstart/report.html).
 
 ## v0.1 quickstart: reproduce one agent failure and its fix
 

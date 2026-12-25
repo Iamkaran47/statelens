@@ -1,6 +1,6 @@
 # Instructions for the coding assistant
 
-Read README.md, plan.md, docs/contracts.md and docs/integration.md. Start with P03 unless the developer names a different ticket. Keep the pilot standalone. Preserve the previous four-service project.
+Read README.md, docs/contracts.md and docs/integration.md. Start with P03 unless the developer names a different ticket. Keep the pilot standalone. Preserve the previous four-service project.
 
 1. Run `python3 -m unittest discover -s tests -v` and `python3 -m statelens demo`. Preserve the reference cases and aggregate scores.
 2. Use an existing local agent if provided. Otherwise implement an isolated example with separate search, plan and cart clients and label it a sample. No external credentials or orders. The agent must choose whether to reread state.

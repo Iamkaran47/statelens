@@ -1,6 +1,6 @@
 # Completion progress
 
-Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`. The earlier pilot plan stays in [plan.md](../plan.md). Everything below was run locally on Linux with Python 3.12 unless stated. Remote CI also runs on every push.
+Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`. Everything below was run locally on Linux with Python 3.12 unless stated. Remote CI also runs on every push.
 
 ## Audit
 
