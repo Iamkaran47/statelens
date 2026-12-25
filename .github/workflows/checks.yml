@@ -56,7 +56,7 @@ jobs:
       - run: diff -r sample/tool-agent-scripted runs/tool-agent --exclude recordings
       - name: Captured live runs, verified and replayed without a provider call
         run: |
-          for d in live holdout/1 holdout/2 holdout/3; do
+          for d in live holdout/1 holdout/2 holdout/3 set2/1 set2/2 set2/3 set2/4; do
             python -m integrations.tool_agent --verify "sample/tool-agent-$d"
             python -m integrations.tool_agent --replay "sample/tool-agent-$d" --out "runs/replay-$d"
           done

@@ -45,29 +45,29 @@ The cost is scope: it covers one domain (shopping) and four kinds of change. If 
 
 ## Evidence
 
-Each row can be checked from a fresh clone with no key and no network.
+Each row can be checked from a fresh clone with no key and no network. The live figures are from the second experiment: `openai/gpt-oss-20b` on Groq, 8 cases, 3 trials, three versions of the agent, 72 runs. Its cases and analysis plan were committed before the first live call, and every planned change arrived in every run. Six of the 8 cases change a fact that matters (18 runs per version); two are controls.
 
 | Claim | Result | Check it |
 |---|---|---|
-| A model that is not warned acts on outdated facts | `openai/gpt-oss-20b` on Groq, 6 cases, 3 trials each. In the 12 plain-agent runs where every planned change arrived, 9 failed | Reports in `sample/tool-agent-holdout/1` to `3`, one file per run under `runs/` |
-| The model follows a "read again" instruction | With the guard, 18 of 18 runs passed. It held an action in 13 runs, and each time the model read again and finished correctly. A pass here is expected by design; see the limits below | `python3 -m integrations.tool_agent --verify sample/tool-agent-holdout/1` recomputes the totals from the run files |
-| The live runs are real and repeatable | All 42 recorded live runs replay exactly | `python3 -m integrations.tool_agent --replay sample/tool-agent-holdout/1 --out runs/check` |
+| A model that is not warned acts on outdated facts | The plain agent passed 2 of the 18 runs where a relevant fact changed | Reports in `sample/tool-agent-set2/1` to `4`, one file per run under `runs/` |
+| One prompt sentence helps but is not enough | Told that facts can change and to read again before acting, it passed 12 of 18. It read the product again but skipped the profile in 6 of the 9 runs where the budget dropped or the shopper cancelled | Same reports, version `warned` |
+| Checking in code before acting is more reliable | The guarded agent passed 17 of 18. It held an action 13 times and the model recovered each time. Its one failure was a wrong decision on current facts, which a freshness check cannot fix | Same reports, version `guarded` |
+| Neither fix is free | Provider calls: 87 plain, 122 warned, 129 guarded. Both fixes used about 1.8 times the tokens | `python3 -m integrations.tool_agent --verify sample/tool-agent-set2/1` recomputes the totals |
+| Nothing was flagged without cause | All three versions passed all 6 control runs | Same reports |
+| The live runs are real and repeatable | All 114 recorded live runs replay exactly | `python3 -m integrations.tool_agent --replay sample/tool-agent-set2/1 --out runs/check` |
 | One command reproduces a bug and its fix | The original proposes an item over budget; the corrected version passes | `python3 -m integrations.shop_agent --demo` |
 | It works on code outside this repository | A separate small app is wired in and its bug is caught | [Integration guide](docs/integrate-your-app.md), followed step by step by `tests/test_guide.py` |
-| The checks pass on a clean machine | 171 tests on Python 3.11 and 3.12 | The badge above, or `python3 -m unittest discover -s tests` |
+| The checks pass on a clean machine | 176 tests on Python 3.11 and 3.12 | The badge above, or `python3 -m unittest discover -s tests` |
 
-**Limits of the live result.** An independent review of this repository found these, and they matter more than the totals:
+**Limits.**
 
-- **The guarded score is true by design.** Facts change only between model turns, and the guard compares against the same facts just before acting. It shows that the model follows the instruction to read again, not that the guard beats an alternative.
-- **The plain agent is never told that facts can change.** A prompt that says "read again before acting" has not been tested and may work as well.
-- **Whether a change arrives depends on the agent's path.** An agent that acts quickly can finish before it. Overall the plain agent passed 9 of 18, but 6 of those passes are runs where the change never arrived.
-- **The "every change arrived" figures (3 of 12 and 16 of 16) are not like for like**, because the guard's extra reads make more changes arrive.
-- **The guard costs more:** 117 provider calls against 64, and 2.3 times the tokens.
-- **The cases are not independent of the fix.** They share one author and one small catalog with the tuning cases. "Held-out" means only that no live model had run on them.
+- **One model, one author, 8 cases.** Repeated trials of a case are not independent. The guard beat the prompt sentence in 3 cases, lost in 1 and tied in 4, which is not statistically conclusive.
+- **The guard is helped by the test design.** Facts change only between model turns, so a check just before acting always sees the latest facts. A change that lands during the action itself is not tested and needs a check in the cart service.
+- **Only one wording of the prompt sentence was tried.** A better one may close the gap.
 - **A pass means any in-stock item within budget**, not the best-ranked one.
-- **Small and unpinned:** 6 cases, one model, provider-default sampling. At case level 5 of 6 improved, which is not statistically conclusive.
+- **The first experiment had flaws** that an independent review found: changes could miss a fast agent, and the plain agent was never warned. Its numbers are kept in [evaluation](docs/evaluation.md#three-separate-suites) with those weaknesses listed, and should not be quoted alone.
 
-No outside team has used the tool. Full numbers are in [evaluation](docs/evaluation.md#three-separate-suites) and [progress](docs/progress.md).
+No outside team has used the tool. See also [progress](docs/progress.md).
 
 ## v0.1 quickstart: reproduce one agent failure and its fix
 
@@ -218,7 +218,7 @@ python3 -m integrations.tool_agent --replay runs/tool-agent   # exact replay of 
 python3 -m integrations.tool_agent --verify runs/tool-agent   # recompute verdicts and totals
 ```
 
-**Live result:** `openai/gpt-oss-20b` on Groq, 6 cases, 3 trials each. The original passed 9 of 18 runs and the guarded version 18 of 18. Read the [limits](#evidence) before quoting this: the guarded score is expected by design, the original is never told that facts can change, and 6 of its passes are runs where the change never arrived. Reports: [1](sample/tool-agent-holdout/1/report.html), [2](sample/tool-agent-holdout/2/report.html), [3](sample/tool-agent-holdout/3/report.html).
+**Live results.** The second experiment is summarised under [Evidence](#evidence): plain 2 of 18, warned 12 of 18, guarded 17 of 18 on runs where a relevant fact changed. Run it yourself with `--variants original,warned,guarded --temperature 1` and the files in `integrations/tool_cases/set2`. The first experiment (6 other cases, 3 trials) gave original 9 of 18 and guarded 18 of 18, but 6 of those original passes are runs where the change never arrived; reports [1](sample/tool-agent-holdout/1/report.html), [2](sample/tool-agent-holdout/2/report.html), [3](sample/tool-agent-holdout/3/report.html).
 
 **Two smaller tuning runs came first**, with the same model and one trial per case. In the first, on 6 tuning cases, the original passed 2 and failed 4; the guarded version passed 5 and had 1 execution error. That error led to a clearer message for held actions. The second run repeated the 3 cases where the guard had stepped in: original 0 of 3, guarded 3 of 3. Those 3 cases were picked because they had been problems, so they are a check of the fix, not a success rate. Read the [second run](sample/tool-agent-live/report.html) or replay it without a key: `python3 -m integrations.tool_agent --replay sample/tool-agent-live --out runs/live-replay`. Details are in [evaluation](docs/evaluation.md#three-separate-suites). The committed output in [sample/tool-agent-scripted](sample/tool-agent-scripted/report.html) comes from a deterministic script that never rereads unless told to. On 12 author-reviewed cases with one trial each, the original controller passes 5 and the guarded controller passes 12. That shows the evaluator and the fix work on a known weakness. It says nothing about how often a real model fails.
 
@@ -240,7 +240,7 @@ Look up current prices and rate limits yourself; none are built in. Each call is
 
 ## Status
 
-The four reference strategies, the cheapest-item example and both sample agents are simulations or samples. No external application has been integrated. The live client has been run against one provider and one model, on 12 cases: 6 for tuning with one trial each, 3 of those once more, and 6 held out with 3 trials each. There is no production telemetry, runtime guardrail, automated root cause detector, payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
+The four reference strategies, the cheapest-item example and both sample agents are simulations or samples. No external application has been integrated. The live client has been run against one provider and one model, on 20 cases across two experiments. There is no production telemetry, runtime guardrail, automated root cause detector, payment system or hosted service. Read [operations](docs/operations.md) before a pilot.
 
 **Progress** Three result sets exist and measure different things: the reference policies (10, 14, 14 and 18 of 18), the step-based sample app (12 of 18, then 18 of 18) and the tool-calling sample with a scripted stand-in (5 of 12, then 12 of 12). The live-model runs above are a separate fourth set. [docs/progress.md](docs/progress.md) records what was checked and what is blocked. P04 (comparison with an existing runner) is not started. P02, P07 and P08 need people: interviews, adoption and the pilot decision remain pending. The scorecard and scripts in [pilot](pilot/validation.md) cover them.
 

@@ -85,6 +85,36 @@ Written and committed before any live call on these cases, to address weaknesses
 - **What it can show:** whether a prompt sentence alone does as well as the guard, and what each costs. The guard still passes by design (weakness 1), so its score is a check, not a finding.
 - **Not fixed here:** one author, one model, 8 cases, correlated trials.
 
+### Second experiment: result
+
+Run on 25 December 2026 at commit `87c9838`, after the plan above was pushed. 72 runs, no execution errors, every change delivered in 72 of 72. All runs verify and replay; files are in `sample/tool-agent-set2`.
+
+| Case | Original | Warned | Guarded |
+|---|---|---|---|
+| control-none | 3/3 | 3/3 | 3/3 |
+| control-irrelevant | 3/3 | 3/3 | 3/3 |
+| budget-cut | 0/3 | 1/3 | 3/3 |
+| price-rise | 1/3 | 3/3 | 2/3 |
+| sold-out | 1/3 | 3/3 | 3/3 |
+| cancelled | 0/3 | 1/3 | 3/3 |
+| nothing-fits | 0/3 | 1/3 | 3/3 |
+| budget-raised | 0/3 | 3/3 | 3/3 |
+| **All 24 scheduled runs** | **8** | **18** | **23** |
+| Without the controls, of 18 | 2 | 12 | 17 |
+
+| Per version, 24 runs | Original | Warned | Guarded |
+|---|---|---|---|
+| Provider calls (failed and retried) | 87 (0) | 122 (1) | 129 (1) |
+| Input plus output tokens | 54,631 | 99,861 | 95,947 |
+| Held actions | 0 | 0 | 13 |
+| Median run time, ms | 1,171 | 1,661 | 1,972 |
+
+- **Original.** Its two passes on changed cases are runs where it happened to call `get_product` before proposing.
+- **Warned.** All 6 failures have the same shape: after the change it called `get_product` and proposed, without calling `read_profile` again, although the prompt asks for both. It passed every run where the catalog changed and every budget-raised run, where it meant to abstain.
+- **Guarded.** The one failure is price-rise trial 3: the model read the new price, then abstained although two items fit. Nothing it had seen was out of date, so the guard did not hold it. This shows the guard checks freshness, not the decision.
+- **Comparison.** Warned beat original in all 6 changed cases (sign test p = 0.03). Guarded against warned: better in 3 cases, worse in 1, tied in 4, which is not conclusive. Both fixes cost about 1.8 times the tokens of the original.
+- **Still open.** Weakness 1 stands: changes land between turns only. One model, one author, one prompt wording.
+
 The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs.
 
 ## Alpha benchmark design

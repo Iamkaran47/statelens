@@ -31,8 +31,8 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | One model performs actual tool selection | Completed: `openai/gpt-oss-20b` through Groq |
 | A real observed failure or honest no-failure result | Completed: 4 of 6 original runs failed |
 | Corrective change and regression case documented | Completed. Live: 1 execution error in the first run led to a clearer message, and the 3 affected cases then passed, one trial each |
-| Exact replay and limits | Completed: 12 of 12, 6 of 6 and 36 of 36 captured runs replayed offline |
-| Live evaluation with model, cases, trials, usage and errors | Held-out: 36 of 36 runs, original 9 of 18, guarded 18 of 18. Tuning is partial: 12 of the 36 planned runs, plus 6 after the fix |
+| Exact replay and limits | Completed: all 114 captured runs replay offline |
+| Live evaluation with model, cases, trials, usage and errors | Second experiment, 72 runs: original 8, warned 18, guarded 23 of 24. First experiment, 36 runs: original 9 of 18, guarded 18 of 18, with the weaknesses listed in evaluation.md. Tuning is partial: 12 of the 36 planned runs, plus 6 after the fix |
 | Reports and documentation match the implementation | Completed |
 | Local checks recorded | Completed |
 | Remote CI recorded | Passes on Python 3.11 and 3.12 plus the provider job; see the [checks](https://github.com/Iamkaran47/statelens/actions/workflows/checks.yml) |
