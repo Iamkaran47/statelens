@@ -6,15 +6,19 @@ StateLens tests whether a shopping agent still makes a valid decision when the b
 
 ## Why this exists
 
-An agent reads facts, plans, then acts. In between, the facts can change: the shopper lowers the budget, a price rises, an item sells out, the order is cancelled. If the agent acts on what it read earlier, it adds the wrong item to the cart, and nothing crashes.
+An agent reads facts, plans, then acts. In between, the facts can change: the shopper lowers the budget, a price rises, an item sells out, the order is cancelled. If the agent acts on what it read earlier, it adds the wrong item to the cart, and nothing crashes. The running example: an item at ₹4,500 is chosen under a ₹5,000 budget, the budget drops to ₹3,000, and the agent still proposes that item.
 
 Ordinary tests miss this because they run the agent on inputs that stay fixed for the whole run. Research on agent memory points at the same gap: the [STALE benchmark](https://arxiv.org/abs/2605.06527) reports that a model recognising a fact as outdated does not mean it applies the update.
+
+That separates two questions: is the memory correct, and is the decision correct? A newer fact can sit in memory while the action still uses the old one, so StateLens checks the action.
+
+The project began as a reading of the research and existing tools, followed by synthetic experiments. It did not come from customer interviews or a production incident, and demand for it has not been tested.
 
 StateLens makes that failure reproducible. It changes one fact at a chosen step, records what the agent actually read, checks the action the cart received against the latest facts, and saves the run so the same case can be rerun after a fix.
 
 ## How it differs from existing tools
 
-Checked against each tool's public documentation on 25 December 2026. No head-to-head test has been run, and this is not a claim that these tools cannot be extended to do the same.
+There is a lot of existing work, and StateLens has not been shown to be new or better than it. No head-to-head test has been run. The first five rows were checked against the linked documentation on 25 December 2026; the last four are described from their public announcements.
 
 | Tool | What it is built to check |
 |---|---|
@@ -24,15 +28,18 @@ Checked against each tool's public documentation on 25 December 2026. No head-to
 | [Scenario](https://github.com/langwatch/scenario) | Simulated conversations, with an LLM judge and custom checks. Script steps can run any function between turns, so it is the closest |
 | [tau-bench](https://github.com/sierra-research/tau-bench) | A fixed benchmark of agents with tools and a simulated user |
 | [STALE](https://arxiv.org/abs/2605.06527) | Whether a model knows a remembered fact is outdated, in question form |
+| [MELT](https://blog.shisa.ai/posts/melt/) | Whether a memory system handles corrections, replaced facts and expiry over time |
+| [ShopGym](https://shopify.engineering/shopgym) | Shopping agents in resettable copies of real storefronts, with generated tasks |
+| [StepFork](https://pypi.org/project/stepfork/) | Recorded agent runs, replayed offline and exported as pytest tests |
 
-None of those pages documents changing tool data between two tool calls of one task, or recording which version of the data each read returned. StateLens packages four things for that one problem:
+None of the five documentation pages describes changing tool data between two tool calls of one task, or recording which version of the data each read returned. Offline replay and shopping sandboxes already exist, as the last rows show. StateLens packages four things for one narrow problem:
 
 1. **Facts change at a set point in the task**, including between two tool calls, and the same change replays every time.
 2. **Reads are logged by the fake tools**, with the data version each one returned. The agent's own account is kept separate and labelled as a claim.
 3. **The verdict is computed by code** from the action the cart received and the latest facts. No model grades the run.
 4. **Every model turn is recorded** and replays exactly, offline and without a key. A changed prompt or tool result is refused instead of matched to an old answer.
 
-The cost is scope: it covers one domain (shopping) and four kinds of change. If one of the tools above plus a few assertions covers your case, use that.
+The cost is scope: it covers one domain (shopping) and four kinds of change. If one of the tools above plus a few assertions covers your case, use that. The open question is whether this is faster to set up and easier to read than those tools; that comparison is planned in [research](docs/research.md) and not done.
 
 ## Evidence
 
