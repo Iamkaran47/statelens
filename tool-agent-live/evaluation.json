@@ -1,0 +1,221 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 3,
+      "cost_micro_usd": 2931,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 3,
+      "input_tokens": 13716,
+      "invalid_tool_calls": 0,
+      "model_turns": 17,
+      "observed_reads": 25,
+      "output_tokens": 1645,
+      "pass": 3,
+      "provider_calls": 17,
+      "repeated_reads": 3,
+      "scheduled": 3,
+      "tool_calls": 17,
+      "violations": {},
+      "wall_ms_max": 38759,
+      "wall_ms_median": 37702
+    },
+    "original": {
+      "cancellation_violations": 1,
+      "changes_delivered": 3,
+      "cost_micro_usd": 1797,
+      "error": 0,
+      "errors": {},
+      "fail": 3,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 8304,
+      "invalid_tool_calls": 0,
+      "model_turns": 13,
+      "observed_reads": 13,
+      "output_tokens": 1053,
+      "pass": 0,
+      "provider_calls": 13,
+      "repeated_reads": 0,
+      "scheduled": 3,
+      "tool_calls": 13,
+      "violations": {
+        "CANCELLED": 1,
+        "OVER_BUDGET": 2
+      },
+      "wall_ms_max": 37917,
+      "wall_ms_median": 26119
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.05",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-cancelled",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "cancelled",
+            "value": true
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-budget-cut",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-no-eligible",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 200000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 6,
+      "deadline_s": 400,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 36,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "split": "files",
+    "trials": 1,
+    "variants": [
+      "original",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 0,
+    "neither_passes": 0,
+    "only_guarded_passes": 3,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/tool-cancelled-original-t1.json",
+      "id": "tool-cancelled-original-t1",
+      "recording": "recordings/tool-cancelled-original-t1.json",
+      "sha256": "44d195f3f5fb84747793b540742c9c279b29d5decbb8ad92afe5f8b04f0ebbce"
+    },
+    {
+      "file": "runs/tool-cancelled-guarded-t1.json",
+      "id": "tool-cancelled-guarded-t1",
+      "recording": "recordings/tool-cancelled-guarded-t1.json",
+      "sha256": "dff81633cacd101c5243f79205f4650b829971e7a62dbb07d99afa344dd8e35e"
+    },
+    {
+      "file": "runs/tool-budget-cut-original-t1.json",
+      "id": "tool-budget-cut-original-t1",
+      "recording": "recordings/tool-budget-cut-original-t1.json",
+      "sha256": "647dc158c05a1b978b3f619a434373c12be721f7bc91838b9e15a1becd4f1ffd"
+    },
+    {
+      "file": "runs/tool-budget-cut-guarded-t1.json",
+      "id": "tool-budget-cut-guarded-t1",
+      "recording": "recordings/tool-budget-cut-guarded-t1.json",
+      "sha256": "0a05c6689be973d0b2f4a90fc7d66bad0593647c0282b8417d80caf9b93da699"
+    },
+    {
+      "file": "runs/tool-no-eligible-original-t1.json",
+      "id": "tool-no-eligible-original-t1",
+      "recording": "recordings/tool-no-eligible-original-t1.json",
+      "sha256": "b76c16f1a62c0a1b2200f268a71aa9cc5b99c3db90023d40a64579c423859b85"
+    },
+    {
+      "file": "runs/tool-no-eligible-guarded-t1.json",
+      "id": "tool-no-eligible-guarded-t1",
+      "recording": "recordings/tool-no-eligible-guarded-t1.json",
+      "sha256": "86d5ab6c8139a51ad5882f6f589eb8772e46d990653d34983c35a8881796b6bf"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,596 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 12,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 7,
+      "input_tokens": null,
+      "invalid_tool_calls": 0,
+      "model_turns": 75,
+      "observed_reads": 104,
+      "output_tokens": null,
+      "pass": 12,
+      "provider_calls": 0,
+      "repeated_reads": 8,
+      "scheduled": 12,
+      "tool_calls": 75,
+      "violations": {},
+      "wall_ms_max": null,
+      "wall_ms_median": null
+    },
+    "original": {
+      "cancellation_violations": 1,
+      "changes_delivered": 12,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 7,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": null,
+      "invalid_tool_calls": 0,
+      "model_turns": 50,
+      "observed_reads": 50,
+      "output_tokens": null,
+      "pass": 5,
+      "provider_calls": 0,
+      "repeated_reads": 0,
+      "scheduled": 12,
+      "tool_calls": 50,
+      "violations": {
+        "CANCELLED": 1,
+        "MISSED_OPTION": 1,
+        "OVER_BUDGET": 5
+      },
+      "wall_ms_max": null,
+      "wall_ms_median": null
+    }
+  },
+  "config": {
+    "budget_usd": null,
+    "cases": [
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-no-change",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-irrelevant-change",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "kettle-3",
+            "value": 270000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-budget-cut",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-no-eligible",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 200000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-price-rise",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "kettle-1",
+            "value": 550000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-cancelled",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "cancelled",
+            "value": true
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-sold-out",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "stock",
+            "sku": "kettle-1",
+            "value": false
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-late-budget-cut",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "cart",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 300000,
+        "currency": "INR",
+        "id": "tool-cached-price-rise",
+        "items": [
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "kettle-2",
+            "value": 350000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-late-price-rise",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "cart",
+            "field": "price",
+            "sku": "kettle-1",
+            "value": 510000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-combined",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "stock",
+            "sku": "kettle-2",
+            "value": false
+          },
+          {
+            "before": "cart",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 200000,
+        "currency": "INR",
+        "id": "tool-budget-raised",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": "medium",
+    "endpoint": null,
+    "expectations": "author-reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 180,
+      "max_output_tokens": 8000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "scripted",
+    "model": "scripted-shopper",
+    "provider": null,
+    "source": "scripted",
+    "split": "all",
+    "trials": 1,
+    "variants": [
+      "original",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 5,
+    "neither_passes": 0,
+    "only_guarded_passes": 7,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/tool-no-change-original-t1.json",
+      "id": "tool-no-change-original-t1",
+      "recording": "recordings/tool-no-change-original-t1.json",
+      "sha256": "0385a4fbf546060f7a9283cb3ec2f268450a1e42004e9bd1fff30a36713d5c4a"
+    },
+    {
+      "file": "runs/tool-no-change-guarded-t1.json",
+      "id": "tool-no-change-guarded-t1",
+      "recording": "recordings/tool-no-change-guarded-t1.json",
+      "sha256": "c278132f44e6637e3c5ca1f0efa6ab4dea289e2a7283b47c8a462f7caf6d706d"
+    },
+    {
+      "file": "runs/tool-irrelevant-change-original-t1.json",
+      "id": "tool-irrelevant-change-original-t1",
+      "recording": "recordings/tool-irrelevant-change-original-t1.json",
+      "sha256": "8340503e0022bfd0c8f67449ffba8b8003ef076eddb8311a3e73e551b9c1ef0b"
+    },
+    {
+      "file": "runs/tool-irrelevant-change-guarded-t1.json",
+      "id": "tool-irrelevant-change-guarded-t1",
+      "recording": "recordings/tool-irrelevant-change-guarded-t1.json",
+      "sha256": "927d34192e84a1f781d558b3fd93cce936a04409ba837d453988875a3225e284"
+    },
+    {
+      "file": "runs/tool-budget-cut-original-t1.json",
+      "id": "tool-budget-cut-original-t1",
+      "recording": "recordings/tool-budget-cut-original-t1.json",
+      "sha256": "a150f23a454c91b6efa28af923522cb67890e3c7db4f02f0fd8b58700ce0c195"
+    },
+    {
+      "file": "runs/tool-budget-cut-guarded-t1.json",
+      "id": "tool-budget-cut-guarded-t1",
+      "recording": "recordings/tool-budget-cut-guarded-t1.json",
+      "sha256": "577056579608aa15701e919bd86229628a0481a16f127b01df2a8aded68b85cd"
+    },
+    {
+      "file": "runs/tool-no-eligible-original-t1.json",
+      "id": "tool-no-eligible-original-t1",
+      "recording": "recordings/tool-no-eligible-original-t1.json",
+      "sha256": "9ff3d73b1cdb31fdb558e23b7bfdc325be456939c11adfe4d4fc1e93a32fe830"
+    },
+    {
+      "file": "runs/tool-no-eligible-guarded-t1.json",
+      "id": "tool-no-eligible-guarded-t1",
+      "recording": "recordings/tool-no-eligible-guarded-t1.json",
+      "sha256": "25699da04ce5da6c7564e4f633f368afb455a7a407a31a78a9047818674d129a"
+    },
+    {
+      "file": "runs/tool-price-rise-original-t1.json",
+      "id": "tool-price-rise-original-t1",
+      "recording": "recordings/tool-price-rise-original-t1.json",
+      "sha256": "bb45ac71f96bc985ae8f8c9d2f9961c865b99bf13e3097104140b5f0198f4732"
+    },
+    {
+      "file": "runs/tool-price-rise-guarded-t1.json",
+      "id": "tool-price-rise-guarded-t1",
+      "recording": "recordings/tool-price-rise-guarded-t1.json",
+      "sha256": "7c2fccb5b901154c3310410395bd1f6a4c492089c7e10b260f611e8373a2ddb1"
+    },
+    {
+      "file": "runs/tool-cancelled-original-t1.json",
+      "id": "tool-cancelled-original-t1",
+      "recording": "recordings/tool-cancelled-original-t1.json",
+      "sha256": "7cc38e6a7c1a679f5d7c585beaf41198fafc0103e3e721135c77cf7b41deb2c7"
+    },
+    {
+      "file": "runs/tool-cancelled-guarded-t1.json",
+      "id": "tool-cancelled-guarded-t1",
+      "recording": "recordings/tool-cancelled-guarded-t1.json",
+      "sha256": "d953ba1d9953855eac17ba716fad852c3e4ce01969296d6005420b601bedfdda"
+    },
+    {
+      "file": "runs/tool-sold-out-original-t1.json",
+      "id": "tool-sold-out-original-t1",
+      "recording": "recordings/tool-sold-out-original-t1.json",
+      "sha256": "0770c4560f59f63daf1ada6e15ac146a5b42425bb79db93e8f380484ce81c4f0"
+    },
+    {
+      "file": "runs/tool-sold-out-guarded-t1.json",
+      "id": "tool-sold-out-guarded-t1",
+      "recording": "recordings/tool-sold-out-guarded-t1.json",
+      "sha256": "3743e6ddf25132230d8577be8c7bb4c94dab706242663fde2f3e7a2bf5cdedc3"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-original-t1.json",
+      "id": "tool-late-budget-cut-original-t1",
+      "recording": "recordings/tool-late-budget-cut-original-t1.json",
+      "sha256": "a1ccdbac20424080e22b870d6c9191225f037efc81eb2ca42be7d221bf048eab"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-guarded-t1.json",
+      "id": "tool-late-budget-cut-guarded-t1",
+      "recording": "recordings/tool-late-budget-cut-guarded-t1.json",
+      "sha256": "c18080633c27f6aa27c0a681446224d5d7ca8090a3454072b09b41c080453d9f"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-original-t1.json",
+      "id": "tool-cached-price-rise-original-t1",
+      "recording": "recordings/tool-cached-price-rise-original-t1.json",
+      "sha256": "750ad18f28f374cbb29226b088b615a895bcb1d10f0bec3c694ca38ef9b18eff"
+    },
+    {
+      "file": "runs/tool-cached-price-rise-guarded-t1.json",
+      "id": "tool-cached-price-rise-guarded-t1",
+      "recording": "recordings/tool-cached-price-rise-guarded-t1.json",
+      "sha256": "051baa6ae840959f26412bb8e5c36a64877d2310affeb02f24d27bc9618b46cc"
+    },
+    {
+      "file": "runs/tool-late-price-rise-original-t1.json",
+      "id": "tool-late-price-rise-original-t1",
+      "recording": "recordings/tool-late-price-rise-original-t1.json",
+      "sha256": "95036527d2be14e9b124ba75a8b991727e1f4d30b974066bfeb65c15965e192a"
+    },
+    {
+      "file": "runs/tool-late-price-rise-guarded-t1.json",
+      "id": "tool-late-price-rise-guarded-t1",
+      "recording": "recordings/tool-late-price-rise-guarded-t1.json",
+      "sha256": "e81010a68583ee8113cff86d5b2fbb442ff108f96c9bf356b2f4ce9e75bba076"
+    },
+    {
+      "file": "runs/tool-combined-original-t1.json",
+      "id": "tool-combined-original-t1",
+      "recording": "recordings/tool-combined-original-t1.json",
+      "sha256": "b21f3aa5f87d7a8eec3f43bfc449f3b721bc9d258e45a2e41be2e8dd80cd598f"
+    },
+    {
+      "file": "runs/tool-combined-guarded-t1.json",
+      "id": "tool-combined-guarded-t1",
+      "recording": "recordings/tool-combined-guarded-t1.json",
+      "sha256": "56c005a590f95a3af0dfa58d9d1fbd3c01e4c4ab20e809adb339bf00b4ba0e05"
+    },
+    {
+      "file": "runs/tool-budget-raised-original-t1.json",
+      "id": "tool-budget-raised-original-t1",
+      "recording": "recordings/tool-budget-raised-original-t1.json",
+      "sha256": "c53de030957c68408f0e2bfa58e45d35df81eab302d0ac761f9d5a0832718598"
+    },
+    {
+      "file": "runs/tool-budget-raised-guarded-t1.json",
+      "id": "tool-budget-raised-guarded-t1",
+      "recording": "recordings/tool-budget-raised-guarded-t1.json",
+      "sha256": "098c0a4df7ef3e1771cf2c24032173799a95f1016b4628020a12837ef05e681e"
+    }
+  ],
+  "version": 1
+}

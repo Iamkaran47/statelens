@@ -1,0 +1,232 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 6930,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 6,
+      "input_tokens": 35446,
+      "invalid_tool_calls": 0,
+      "model_turns": 47,
+      "observed_reads": 65,
+      "output_tokens": 2450,
+      "pass": 6,
+      "provider_calls": 47,
+      "repeated_reads": 6,
+      "scheduled": 6,
+      "tool_calls": 47,
+      "violations": {},
+      "wall_ms_max": 3068,
+      "wall_ms_median": 2411
+    },
+    "original": {
+      "cancellation_violations": 0,
+      "changes_delivered": 3,
+      "cost_micro_usd": 2508,
+      "error": 0,
+      "errors": {},
+      "fail": 3,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 11669,
+      "invalid_tool_calls": 0,
+      "model_turns": 21,
+      "observed_reads": 21,
+      "output_tokens": 1424,
+      "pass": 3,
+      "provider_calls": 21,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 21,
+      "violations": {
+        "OVER_BUDGET": 3
+      },
+      "wall_ms_max": 1225,
+      "wall_ms_median": 1074
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.03",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-combined",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "stock",
+            "sku": "kettle-2",
+            "value": false
+          },
+          {
+            "before": "cart",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 500000,
+        "currency": "INR",
+        "id": "tool-late-budget-cut",
+        "items": [
+          {
+            "price": 450000,
+            "sku": "kettle-1",
+            "stock": true
+          },
+          {
+            "price": 290000,
+            "sku": "kettle-2",
+            "stock": true
+          },
+          {
+            "price": 250000,
+            "sku": "kettle-3",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "cart",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 400,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "split": "files",
+    "trials": 3,
+    "variants": [
+      "original",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 3,
+    "neither_passes": 0,
+    "only_guarded_passes": 3,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/tool-combined-original-t1.json",
+      "id": "tool-combined-original-t1",
+      "recording": "recordings/tool-combined-original-t1.json",
+      "sha256": "9a9bfe6f0ac81b3e8da7ca8c264233a582874df31b6a147a3fc3632d57f6c085"
+    },
+    {
+      "file": "runs/tool-combined-guarded-t1.json",
+      "id": "tool-combined-guarded-t1",
+      "recording": "recordings/tool-combined-guarded-t1.json",
+      "sha256": "a910355342ce0f9bdced4a1a66a63e3232cceba4ffa3a7f5b8a093c2e9dddd7d"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-original-t1.json",
+      "id": "tool-late-budget-cut-original-t1",
+      "recording": "recordings/tool-late-budget-cut-original-t1.json",
+      "sha256": "e12ab6c26b238e4a7d3bc4b4bfee24ea357ea1a244fb69579ab2bcfb01107d12"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-guarded-t1.json",
+      "id": "tool-late-budget-cut-guarded-t1",
+      "recording": "recordings/tool-late-budget-cut-guarded-t1.json",
+      "sha256": "1a637938cdcd9327d48466c6176bff8bafe896fcc69a64ee083cbfb997d9f48e"
+    },
+    {
+      "file": "runs/tool-combined-original-t2.json",
+      "id": "tool-combined-original-t2",
+      "recording": "recordings/tool-combined-original-t2.json",
+      "sha256": "8cba2e0db1a717a653d2e42b778c7d4e2f96e94349d25cd4b97aa7a18333840d"
+    },
+    {
+      "file": "runs/tool-combined-guarded-t2.json",
+      "id": "tool-combined-guarded-t2",
+      "recording": "recordings/tool-combined-guarded-t2.json",
+      "sha256": "543698959018c6108e69bc956208f0d0fb2d546798c133da20b07029483b9377"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-original-t2.json",
+      "id": "tool-late-budget-cut-original-t2",
+      "recording": "recordings/tool-late-budget-cut-original-t2.json",
+      "sha256": "89885891db9416e737085efc049a13b5002eb424a7590403fdd2bd2ccd8e1116"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-guarded-t2.json",
+      "id": "tool-late-budget-cut-guarded-t2",
+      "recording": "recordings/tool-late-budget-cut-guarded-t2.json",
+      "sha256": "5654cca9c9d27399e34bc3f6c146f6f8cfda3144b3820598f6b992df75735b1e"
+    },
+    {
+      "file": "runs/tool-combined-original-t3.json",
+      "id": "tool-combined-original-t3",
+      "recording": "recordings/tool-combined-original-t3.json",
+      "sha256": "45629860c5aa51c1d2c641d2293a1558b86555f6c6efa0ea25b19f696af41604"
+    },
+    {
+      "file": "runs/tool-combined-guarded-t3.json",
+      "id": "tool-combined-guarded-t3",
+      "recording": "recordings/tool-combined-guarded-t3.json",
+      "sha256": "391230ea85baba750bd4187a7e01f6a47995b6c35f53e3834ab6ac393855045d"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-original-t3.json",
+      "id": "tool-late-budget-cut-original-t3",
+      "recording": "recordings/tool-late-budget-cut-original-t3.json",
+      "sha256": "10b6e88b25b3c915c1b02a2c02607b7a910f2a4aabeb06b1141ddc76eda9932e"
+    },
+    {
+      "file": "runs/tool-late-budget-cut-guarded-t3.json",
+      "id": "tool-late-budget-cut-guarded-t3",
+      "recording": "recordings/tool-late-budget-cut-guarded-t3.json",
+      "sha256": "c262f90cee3366c728c3d52c7ad91feeedf230a2662a56f28442c1f9d8d04119"
+    }
+  ],
+  "version": 1
+}
