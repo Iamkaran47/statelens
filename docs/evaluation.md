@@ -60,6 +60,19 @@ The trial count was fixed before any result was seen, and the agent was not chan
 
 With every change delivered, the original passed 3 of 12 and the guarded version 16 of 16. This subset is not a like-for-like comparison, because an agent that takes more steps receives more changes. The guard held an action in 13 of its 18 runs and the model recovered each time. In the other 5 it did not intervene. Late-price-rise is weak evidence, since the change arrived in 1 of 6 runs. The run made 181 provider calls, 2 of which failed and were retried, at a cost of at most USD 0.028. It ran as three batches, stored in `sample/tool-agent-holdout`; CI verifies and replays all 36 runs. These cases are now used: any later change to the agent needs new held-out cases.
 
+### Weaknesses of this design
+
+Found by an independent review on 25 December 2026. They limit what the live results above can support.
+
+1. Updates are applied only between turns, and the guard compares with the same state at dispatch. A guarded agent that acts only on what it last saw therefore cannot fail. A random-choice stand-in passed every guarded run.
+2. The system prompt does not say that facts can change. Every original failure is a change the model was not told to look for. No prompt-only variant has been run.
+3. The plan and cart boundaries depend on the agent's own reads. A run that proposes straight after its search receives no later update and passes. Six of the original's 9 passes and 2 of the guarded 18 are such runs.
+4. Selecting runs where every change was delivered conditions on something the guard changes, so 3 of 12 and 16 of 16 are different run sets.
+5. The held-out cases were written together with the guard, share its catalog, and had been run with the scripted stand-in. Run files do not record a code revision.
+6. Requests carry no temperature or seed. Trials use provider defaults.
+7. A retried malformed model call is counted but its content is not stored.
+8. The guard's own reads appear in the observation log next to the model's.
+
 The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs.
 
 ## Alpha benchmark design
