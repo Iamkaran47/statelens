@@ -20,7 +20,7 @@ against the state at the moment it was dispatched. A boundary the agent never re
 not reached, and its updates are not applied.
 
 Exit codes: 0 every run has a business verdict (failing verdicts included), 1 a replay or a
-verification did not match, 2 an input error or at least one execution error.
+verification did not match, or a verdict failed and --fail-on-fail was given, 2 an input error or at least one execution error.
 """
 import argparse
 import hashlib
@@ -739,6 +739,8 @@ def main(argv=None):
                         help="track no cost, for an endpoint you know is free. Call limits still apply")
     for key, value in asdict(Limits()).items():
         parser.add_argument("--" + key.replace("_", "-"), type=int, default=value)
+    parser.add_argument("--fail-on-fail", action="store_true",
+                        help="exit 1 when any run has a failing verdict, for use as a CI gate")
     parser.add_argument("--out", help=f"output folder (default {OUT}; {OUT}-replay with --replay)")
     opts = parser.parse_args(argv)
     prices = (opts.price_in, opts.price_out, opts.max_usd)
@@ -746,6 +748,8 @@ def main(argv=None):
         parser.error("--live needs --model and either --price-in, --price-out and --max-usd or --no-cost-limit")
     if opts.live and (opts.provider == "anthropic") == bool(opts.base_url):
         parser.error("--base-url is required for openai-compatible and does not apply to anthropic")
+    if opts.fail_on_fail and (opts.replay or opts.verify):
+        parser.error("--fail-on-fail applies only to scripted and live runs")
     opts.variants = opts.variants.split(",")
     if len(set(opts.variants)) != len(opts.variants) or not set(opts.variants) <= set(app.VARIANTS):
         parser.error("--variants must name each version once, from: " + ", ".join(app.VARIANTS))
@@ -788,7 +792,8 @@ def main(argv=None):
             ledger = Ledger(out / "ledger.jsonl")
             spend = "not tracked" if opts.no_cost_limit else f"at most USD {ledger.total() / 1_000_000:.4f}"
             print(f"Provider calls {ledger.calls()}. Cost {spend}")
-        return 2 if any(r["status"] == "error" for r in records) else 0
+        statuses = {r["status"] for r in records}
+        return 2 if "error" in statuses else 1 if opts.fail_on_fail and "fail" in statuses else 0
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(f"Input or report error ({type(exc).__name__}): {exc if type(exc) is ValueError else ''}",
               file=sys.stderr)

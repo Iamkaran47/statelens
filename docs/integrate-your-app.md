@@ -119,9 +119,9 @@ class FixedAdapter(Adapter):
     app = FixedShopAgent
 ```
 
-Three rules keep the test honest:
+Three rules keep the test honest. StateLens cannot enforce them, so also run a version you know is buggy and check that it fails, as in step 5:
 
-1. **Never pass new facts to the agent.** Change the fakes and let the agent ask. Otherwise the bug disappears.
+1. **Never pass new facts to the agent, and never choose an item from `state` yourself.** Change the fakes and let the agent ask. Otherwise the bug disappears.
 2. **Return what the cart received**, not what the agent says it chose.
 3. **Never turn a crash into a stop.** Let exceptions out; StateLens reports them as errors.
 

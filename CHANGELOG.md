@@ -2,7 +2,10 @@
 
 ## Unreleased
 
-- Added the second live experiment: original 8, warned 18, guarded 23 of 24 runs.
+- Added `--fail-on-fail` to `integrations.tool_agent`, so failing verdicts can block a CI job. The default exit code is unchanged.
+- Documented that adapters are trusted: they receive the current facts and supply the read log.
+- Pinned the GitHub Actions to commit hashes.
+- Added the second live experiment: original 8, warned 18, guarded 23 of 24 runs. Without the 6 control runs that is 2, 12 and 17 of 18.
 - Added a prompt-only `warned` version, a second case set with path-independent timing, a recorded temperature and source hashes for live runs.
 - The README now explains why the tool exists, how it differs from existing tools and where the evidence is.
 - Added a step-by-step guide for testing your own app. A test follows it literally.

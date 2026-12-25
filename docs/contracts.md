@@ -31,7 +31,7 @@ Repeated equal values still increment revisions in v1. No event deduplication is
 
 - `load_case(path)` validates a JSON file. `parse(dict)` accepts an in-memory object. `demo_cases()` produces six variants at each of three stages.
 - `run(case, factory, name="custom")` takes a zero-argument factory and returns one result dictionary. Pass a class with a zero-argument constructor or a callable returning a fresh adapter. Case and name validation errors belong to the caller.
-- `step(stage, state) -> Decision` receives the immutable snapshot after that stage's updates. `state.items` is a tuple of items with sku, price and stock. `state.budget`, `state.cancelled` and `state.revision` describe the current source. Application code should see only what it requests through fake clients.
+- `step(stage, state) -> Decision` receives the immutable snapshot after that stage's updates. `state.items` is a tuple of items with sku, price and stock. `state.budget`, `state.cancelled` and `state.revision` describe the current source. Application code should see only what it requests through fake clients. The runner cannot enforce this: an adapter that chooses from `state` itself passes without exercising the application.
 - `Decision(sku, budget_rev=None, catalog_rev=None)`. None for the SKU is an explicit stop. Unknown evidence stays None. Numeric evidence is a snapshot number between zero and the current revision. The reference policies report which snapshot supplied each value. These fields are adapter assertions. They are not independently verified telemetry.
 - `statelens.report.save([result], folder)` writes `report.html` and `results.json`. A results file wraps a list of run dictionaries under `runs` with envelope version 1.
 
@@ -54,7 +54,7 @@ Cancellation takes precedence. Stock and budget failures can coexist. If an erro
 
 `run(case, factory, name, observe=True)` returns a run with `"version": 2` and two more keys. Without `observe`, output is exactly v1. `statelens.report.save` writes envelope version 2 when any run is v2. A v2 envelope may hold v1 runs. Shape: [results v2 schema](../schemas/results.v2.schema.json). The v1 schema is unchanged.
 
-**`observations`** is the list returned by the adapter's optional `observations()` method, or null when the adapter has no such method or the run ended in error. Each entry is a `statelens.Read`, recorded by a test double rather than reported by the agent:
+**`observations`** is the list returned by the adapter's optional `observations()` method, or null when the adapter has no such method or the run ended in error. Each entry is a `statelens.Read`, recorded by a test double rather than reported by the agent. The doubles belong to the adapter, so the runner can check that reads are consistent with the run but not that they happened:
 
 | Field | Meaning |
 |---|---|
@@ -128,7 +128,7 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 
 **Unknown values.** Null means unknown or not measured. Token counts and cost are null outside live runs. Cost is also null when any call lacks usage; the ledger then keeps that call's reserved upper bound. Time is measured only in live runs, includes retries and backoff, and excludes process startup.
 
-**Exit codes.** 0 when every run has a verdict, including failing ones. 1 when a replay or `--verify` does not match. 2 for an input error or any execution error.
+**Exit codes.** 0 when every run has a verdict, including failing ones. 1 when a replay or `--verify` does not match, or with `--fail-on-fail` when any run has a failing verdict. `--fail-on-fail` applies to scripted and live runs. 2 for an input error or any execution error.
 
 ## Quickstart output
 

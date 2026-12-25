@@ -322,6 +322,27 @@ class Evaluation(unittest.TestCase):
             self.assertEqual(errors(ta.read_json(self.out / row["recording"]),
                                     schema("tool-recording.schema.json")), [])
 
+    def test_fail_on_fail_gates_without_changing_the_default(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for variant, flags, want in (("original", [], 0), ("original", ["--fail-on-fail"], 1),
+                                         ("guarded", ["--fail-on-fail"], 0)):
+                code, text = self.command("--variants", variant, *flags, "--out", f"{tmp}/{variant}{len(flags)}")
+                self.assertEqual(code, want, text)
+        self.assertEqual(self.command("--verify", str(self.out), "--fail-on-fail")[0], 2)
+
+    def test_saved_live_passes_also_pick_the_best_ranked_item(self):
+        """README claim. Fixture order is the catalog ranking."""
+        seen = 0
+        for path in (ROOT / "sample").glob("tool-agent-*/**/runs/*.json"):
+            run = ta.read_json(path)
+            if run["mode"] != "live" or run["status"] != "pass" or run["action"]["sku"] is None:
+                continue
+            state = run["timeline"][-1]["state"]
+            best = next(i["sku"] for i in state["items"] if i["stock"] and i["price"] <= state["budget"])
+            self.assertEqual(run["action"]["sku"], best, path)
+            seen += 1
+        self.assertGreater(seen, 40)
+
     def test_replay_and_verify(self):
         again = Path(self.tmp.name) / "again"
         code, text = self.command("--replay", str(self.out), "--out", str(again))

@@ -15,7 +15,7 @@ Live runs send the synthetic case, the prompt and tool results to the provider. 
 
 ## CI and packaging
 
-The included workflow is a GitHub Actions template. It targets Python 3.11 and 3.12 and runs unit tests, sample checks and a JSON comparison. Before external use, review dependency references, pin actions to reviewed revisions, enable least privilege and avoid running untrusted adapters with secrets. No cloud deployment is part of the workflow.
+The included workflow is a GitHub Actions template. It targets Python 3.11 and 3.12 and runs unit tests, sample checks and a JSON comparison. Before external use, review dependency references, keep actions pinned to reviewed commits (they are now), enable least privilege and avoid running untrusted adapters with secrets. No cloud deployment is part of the workflow.
 
 ```bash
 python3 -m venv .venv
