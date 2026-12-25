@@ -1,4 +1,4 @@
-"""Release smoke check for the v0.1 quickstart. Offline: sockets are blocked for the whole process.
+"""Release smoke check for the quickstart. Offline: sockets are blocked for the whole process.
 
     python3 -m integrations.smoke [--out DIR]     # exit 0 only if every check holds
 

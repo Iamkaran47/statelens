@@ -130,7 +130,7 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 
 **Exit codes.** 0 when every run has a verdict, including failing ones. 1 when a replay or `--verify` does not match. 2 for an input error or any execution error.
 
-## Quickstart output (v0.1)
+## Quickstart output
 
 `python3 -m integrations.shop_agent --demo [FILE] [--out DIR]` (default `runs/quickstart`) loads one fixture once (default `sample_agent/incidents/budget-cut-stale-plan.json`) and runs the original and corrected sample assistants on that same case with replayed planner answers. It then diagnoses that fixture, `integrations/cases/stale-cache.json` and `examples/combined.json` with the original version, and runs the original and corrected versions without a model client on the 18 built-in cases. It writes:
 

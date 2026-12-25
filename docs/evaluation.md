@@ -6,7 +6,7 @@
 2. **Agent reliability.** How often does an application produce a valid decision on frozen and unseen cases? This is an outcome measure for the tested application.
 3. **Developer utility.** Does an engineer reproduce and keep a test more easily than with their current tools? This needs observed use.
 
-## Baseline supplied in the ZIP
+## Reference baseline
 
 The two items start in stock at ₹4,500 and ₹2,500. Budget starts at ₹5,000. Each row of the following case design is run before search, before plan and before cart. The input defines fixed item ranking. No LLM is involved.
 

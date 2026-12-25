@@ -298,7 +298,7 @@ def render_launch(runs, diagnoses, manifest, descriptions, fixture, benchmark=No
               '<meta name="viewport" content="width=device-width, initial-scale=1">'
               '<title>StateLens | Quickstart report</title><style>',
               BASE_CSS, LAUNCH_CSS,
-              '</style></head><body><header><div class="m">STATELENS &nbsp; / &nbsp; v0.1 QUICKSTART '
+              '</style></head><body><header><div class="m">STATELENS &nbsp; / &nbsp; QUICKSTART '
               '&nbsp; / &nbsp; SAMPLE APP</div><h1>Did the cart respect the budget change?</h1>'
               '<p>Two versions of a bundled sample shopping assistant ran on the same saved fixture. '
               'Clients are in-memory fakes, model answers come from a scripted recording and the cart '

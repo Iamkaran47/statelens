@@ -16,7 +16,7 @@ The product hypothesis is that an engineer can turn a stale shopping decision in
 
 **Source check, 25 December 2026.** STALE, MELT, Scenario, ShopGym and Stepfork were found at or near these links. The SSRN paper, AgentRigor and Agent Crash Test could not be found by search, so treat those three rows as unverified. Later searches also surfaced [Chronicle](https://arxiv.org/abs/2609.20625), a record-and-replay tool for agent regression tests, as another alternative to compare.
 
-## Decision record for P04
+## Planned comparison with an existing tool
 
 Use a team-owned baseline, one of the linked alternatives, and the local candidate. Document tool name, version, available adapters and setup requirements. Run a budget correction, one stock change and one negative control. Save the test code and failure artifacts without customer data. Inspect how precisely each reveals the source, observed version and proposed action. Record time including setup, ability to rerun offline and any dependencies the team had to replace.
 

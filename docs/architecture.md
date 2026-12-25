@@ -24,7 +24,7 @@ The loop advances exactly three times in search, plan, cart order. Updates happe
 |---|---|---|
 | `statelens/cases.py` | Parsing, immutability, event ordering and generated fixtures | Adding a field or timing boundary |
 | `statelens/runner.py` | Agent protocol, reference policies, business rules and error separation | Changing the evaluation contract |
-| `statelens/report.py` | Presentation and export, including the v0.1 quickstart report (`render_launch`) | Changing the timeline or reviewer workflow |
+| `statelens/report.py` | Presentation and export, including the quickstart report (`render_launch`) | Changing the timeline or reviewer workflow |
 | `statelens/cli.py` | Arguments, policy selection, output folders and exit status | Adding a command |
 | `statelens/evidence.py` | Read records, validation and the v2 evidence summary | Changing observation semantics |
 | `statelens/rerun.py` | Controlled reruns, update minimization, diagnosis output | Changing diagnosis semantics |
@@ -80,7 +80,9 @@ sequenceDiagram
 
 The checker must be independent of the application's cached copy. The fake source advances even if the agent ignores it. The recorder captures an attempted action before dispatch. A real purchasing flow must perform its own server-side check at commit time. The harness does not guarantee behavior after the observation boundary.
 
-### Version 2 evidence design, proposed
+### A richer evidence model, not built
+
+Results v2, which is implemented, records each read with its source revision and returned revision ([contracts](contracts.md#results-v2-observed-reads)). The design below goes further and has not been built.
 
 Keep facts in an append-only case log. Add stable case, event and observation IDs. Each source revision belongs to a field scope such as `shop/market/variant/price`. Record both effective time and logical arrival order. An event affects an action only if it has arrived and is effective by that action's boundary. Distinct equal-time conflicts require explicit resolution or an unknown verdict. Ambiguous precedence cannot be settled by an LLM guess.
 

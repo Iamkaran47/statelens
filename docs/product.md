@@ -15,9 +15,9 @@ An engineer responsible for a conversational commerce agent can replay one failu
 | Prevent retries from masking errors | Runner creates a fresh adapter per case and reports exceptions as errors | Implemented, adapter owns external isolation |
 | Inspect the decision | HTML lists each input boundary, choice and self-reported versions | Implemented |
 | Keep local checks | Nonzero exit on failed checks and errors, application assertions in a test suite | Implemented |
-| Test an existing agent | Fake tools replace real clients, actual cart argument is recorded | Implemented for the sample assistant (P03). No pilot application yet |
-| Find evidence gaps | Mark missing observations and run a single-variable comparison | Observation capture implemented (P05). Single-variable reruns and update minimization implemented for the sample (A2, partial) |
-| Produce a reusable test | Human-reviewed fixture and application assertion, later automated export | Sample incident and test implemented (P06). Independent review pending. Diff-only exporter implemented |
+| Test an existing agent | Fake tools replace real clients, actual cart argument is recorded | Implemented for the sample assistant. No pilot application yet |
+| Find evidence gaps | Mark missing observations and run a single-variable comparison | Observation capture implemented. Single-variable reruns and update minimization implemented for the sample, in part |
+| Produce a reusable test | Human-reviewed fixture and application assertion, later automated export | Sample incident and test implemented. Independent review pending. Diff-only exporter implemented |
 
 ## Business policy for the pilot
 
@@ -39,7 +39,7 @@ If a client's policy permits clarification, has a soft budget, requires a partic
 |---|---|---|
 | A changes while B stays eligible | Recheck A and retain B | Current v1 |
 | All items invalid | Stop with no proposed item | Current v1 |
-| Duplicate update delivered twice | Same event ID with same payload changes state once | Event IDs in A2 |
+| Duplicate update delivered twice | Same event ID with same payload changes state once | Event IDs, not built |
 | Late update with earlier effective time | Use declared effective-time semantics and preserve arrival order | Version 2 clock model |
 | Price changes after cart proposal | Prior proposal retains its historical verdict. A new checkout boundary must revalidate | Additional stage |
 | User corrections conflict with inferred preferences | Apply source authority or ask for confirmation | Policy extension |

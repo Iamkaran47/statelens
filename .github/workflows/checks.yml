@@ -14,7 +14,7 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m unittest discover -s tests -v
-      # v0.1 quickstart, exactly as documented in README.md, from this clean checkout.
+      # Quickstart, exactly as documented in README.md, from this clean checkout.
       - name: Quickstart demo
         shell: bash  # -eo pipefail, so a nonzero demo exit fails the step despite tee
         run: python3 -m integrations.shop_agent --demo | tee quickstart.txt

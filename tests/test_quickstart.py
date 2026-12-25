@@ -1,4 +1,4 @@
-"""v0.1 quickstart: `python3 -m integrations.shop_agent --demo`. Offline, no model calls."""
+"""Quickstart: `python3 -m integrations.shop_agent --demo`. Offline, no model calls."""
 import contextlib
 import io
 import json

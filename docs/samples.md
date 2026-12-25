@@ -1,0 +1,92 @@
+# Samples and deeper walkthroughs
+
+Everything here runs from the repository root. For a first run, use the quickstart in the [README](../README.md#start-here). Terms are defined in its [glossary](../README.md#glossary).
+
+## Reference strategies
+
+```bash
+python3 -m unittest discover -s tests -v
+python3 -m statelens demo
+```
+
+Open `runs/demo/report.html`. These are four fixed strategies (reuse, plan, budget, fresh) used to check the checker itself; no agent or model is involved. They should pass 10, 14, 14 and 18 of 18 scripted cases in order. Three of the four fail some cases on purpose. The command still exits 0, because it is a comparison and the comparison ran.
+
+```bash
+python3 -m statelens check examples/budget-cut.json --policy reuse --out runs/before
+```
+
+Expect exit 1 with `OVER_BUDGET`. That is the intended result, not a broken install: the reuse strategy acts on the old budget. In `runs/before/report.html` inspect the final constraint and version. The spending limit went from ₹5,000 to ₹3,000. The old plan still proposes A at ₹4,500.
+
+```bash
+python3 -m statelens check examples/budget-cut.json --policy fresh --out runs/after
+python3 -m statelens check examples/*.json --policy fresh
+python3 -m examples.adapter
+```
+
+Expect exit 0. The fresh strategy picks B at ₹2,500. `runs/adapter/` contains results for the alternate Python adapter. View JSON for the complete input history. Each output directory is overwritten on reuse. Use separate folders for comparisons.
+
+## Sample shopping app in detail
+
+`sample_agent/shop.py` is a **sample** shopping assistant written for this pilot, not a pilot team's code. It has separate memory (profile and saved plan), catalog, cache and cart clients. `integrations/shop_agent.py` wraps it as a StateLens adapter with in-memory test doubles and a cart recorder that sends nothing.
+
+```bash
+python3 -m integrations.shop_agent            # original version, expect exit 1
+python3 -m integrations.shop_agent --fixed    # corrected version, expect exit 0
+python3 -m integrations.shop_agent --both --out runs/shop-both
+python3 -m unittest tests.test_shop_regression -v
+```
+
+The original version (named `shipped` in file and class names) reuses its saved plan at checkout. On `integrations/cases/stale-plan.json` it proposes A at ₹4,500 after the budget dropped to ₹3,000 and fails with `OVER_BUDGET`. On `stale-cache.json` it proposes A from a cached search after A's price rose. The corrected version reads the profile and the planned item again at checkout and picks B. The no-change and irrelevant-change controls pass for both versions. On no-match (budget ₹2,000) the corrected version stops explicitly and the original still proposes A. `sample/shop-agent/` holds the reference output.
+
+### Check a suspected cause and keep the test
+
+```bash
+python3 -m integrations.shop_agent --diagnose          # controlled reruns, runs/diagnose-shop-shipped/diagnosis.json
+python3 -m statelens export sample_agent/incidents/budget-cut-stale-plan.json \
+  --out tests/test_my_incident.py \
+  --adapter integrations.shop_agent:ShopAgentAdapter \
+  --fixed-adapter integrations.shop_agent:FixedShopAgentAdapter \
+  --expect-violation OVER_BUDGET --expect-sku A > proposed.diff
+```
+
+`--diagnose` reruns each case with one change at a time: stale cache entries expire, or the stale saved plan expires. It also drops updates that are not needed to reproduce the failure. In the reference output, stale-plan passes only when the plan expires and stale-cache only when the cache expires. `examples/combined.json` fails under both. Its real gap is the missing price check at checkout, and the tool reports that no intervention changed the outcome rather than guessing. `export` prints a proposed test as a diff and writes nothing. You state the expected outcome; it is never taken from a run.
+
+### Frozen model responses
+
+```bash
+python3 -m integrations.shop_agent --replay --both --out runs/replay
+```
+
+With `--replay` the planner asks a model client to choose among search results, and the client serves frozen responses from `integrations/recordings/shop-planner.json`. A request that is not in the recording is an error, so an old answer is never reused for a changed prompt. That recording was written by a **scripted stand-in** (`ScriptedModel`), not captured from a real model. Regenerate it with `--record-model PATH CASES...`. Every run also writes `manifest.json`, which lists what was executed, scripted and replayed, with the recording's SHA-256. This command never calls a model provider.
+
+These runs use `run(..., observe=True)`, which writes results format v2. The doubles log every read with its source revision and returned revision. The report lists reads older than their source and evidence that is *consistent with* the failure. It does not claim a cause. Default runs and the CLI still write v1. See [contracts](contracts.md#results-v2-observed-reads).
+
+## Tool-calling agent and live runs
+
+`sample_agent/tool_agent.py` is a second **sample**. Here a model decides each next call among `read_profile`, `search_catalog`, `get_product`, `propose_cart` and `abstain`, while the shopper or store changes between turns.
+
+```bash
+python3 -m integrations.tool_agent                            # scripted stand-in, offline
+python3 -m integrations.tool_agent --replay runs/tool-agent   # exact replay of the recorded turns
+python3 -m integrations.tool_agent --verify runs/tool-agent   # recompute verdicts and totals
+```
+
+**Live results.** The second experiment is summarised under [Evidence](../README.md#evidence): plain 2 of 18, warned 12 of 18, guarded 17 of 18 on runs where a relevant fact changed. Run it yourself with `--variants original,warned,guarded --temperature 1` and the files in `integrations/tool_cases/set2`. The first experiment (6 other cases, 3 trials) gave original 9 of 18 and guarded 18 of 18, but 6 of those original passes are runs where the change never arrived; reports [1](../sample/tool-agent-holdout/1/report.html), [2](../sample/tool-agent-holdout/2/report.html), [3](../sample/tool-agent-holdout/3/report.html).
+
+**Two smaller tuning runs came first**, with the same model and one trial per case. In the first, on 6 tuning cases, the original passed 2 and failed 4; the guarded version passed 5 and had 1 execution error. That error led to a clearer message for held actions. The second run repeated the 3 cases where the guard had stepped in: original 0 of 3, guarded 3 of 3. Those 3 cases were picked because they had been problems, so they are a check of the fix, not a success rate. Read the [second run](../sample/tool-agent-live/report.html) or replay it without a key: `python3 -m integrations.tool_agent --replay sample/tool-agent-live --out runs/live-replay`. Details are in [evaluation](evaluation.md#three-separate-suites). The committed output in [sample/tool-agent-scripted](../sample/tool-agent-scripted/report.html) comes from a deterministic script that never rereads unless told to. On 12 author-reviewed cases with one trial each, the original controller passes 5 and the guarded controller passes 12. That shows the evaluator and the fix work on a known weakness. It says nothing about how often a real model fails.
+
+The guarded version changes the application controller, not the prompt or model. Before dispatch it reads the profile and product again. If they differ from what the agent last saw, it holds the proposal and asks the agent to read again. It never picks an item itself.
+
+**Live runs work with any provider** whose server offers OpenAI-compatible chat completions with tool calls. No provider package is needed. Give the base URL, the exact model name and the *name* of the environment variable that holds your key. Example with Groq:
+
+```bash
+export GROQ_API_KEY=...   # keep it out of the command line options and the repository
+python3 -m integrations.tool_agent --live --split tuning --out runs/live-1 \
+  --base-url https://api.groq.com/openai/v1 --api-key-env GROQ_API_KEY --model openai/gpt-oss-20b \
+  --price-in USD_PER_MILLION --price-out USD_PER_MILLION --max-usd LIMIT \
+  --max-output-tokens 2000 --call-interval-s 6 --deadline-s 400
+```
+
+Look up current prices and rate limits yourself; none are built in. Each call is reserved at its worst-case cost first, and nothing is sent once the limit could be passed. For an endpoint you know is free, replace the three price options with `--no-cost-limit`. `--max-total-calls` caps requests either way. If a server rejects `max_completion_tokens`, add `--token-param max_tokens`. The `.env` file is not read automatically. The native Anthropic API is also available with `--provider anthropic` after `pip install -e '.[anthropic]'`.
+
+`--split tuning` is 6 cases and 2 versions, so 12 runs per trial. Runs stopped by a limit count as errors in the denominator. See [contracts](contracts.md#tool-agent-evaluation) for boundaries, formats and limits.

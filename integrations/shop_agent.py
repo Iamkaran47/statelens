@@ -10,7 +10,7 @@ Run from a clean checkout (no network, no keys, no model calls):
     python3 -m integrations.shop_agent --fixed         # corrected version, expect exit 0
     python3 -m integrations.shop_agent --diagnose      # controlled reruns, writes diagnosis.json
     python3 -m integrations.shop_agent --replay        # planner uses frozen model responses
-    python3 -m integrations.shop_agent --demo          # v0.1 quickstart: failure, fix and report
+    python3 -m integrations.shop_agent --demo          # quickstart: failure, fix and report
 """
 import argparse
 import json
@@ -346,7 +346,7 @@ def diagnose_cases(name, paths):
             for p in paths]
 
 
-# --- v0.1 quickstart ---------------------------------------------------------------------------
+# --- quickstart --------------------------------------------------------------------------------
 DEMO_FIXTURE = HERE.parent / "sample_agent" / "incidents" / "budget-cut-stale-plan.json"
 # Diagnosed alongside the demo fixture. combined.json is the case no single intervention fixes.
 DEMO_RERUNS = (CASES / "stale-cache.json", HERE.parent / "examples" / "combined.json")
@@ -418,7 +418,7 @@ def run_demo(fixture=DEMO_FIXTURE, out=DEMO_OUT, pair=DEMO_PAIR, expected=DEMO_E
              [d for d in diagnoses if d["baseline"]["status"] == "error"] + \
              [r for _, rs in bench for r in rs if r["status"] == "error"]
     labels = [(text, r) for (text, _), r in zip(pair, results)]
-    print("StateLens v0.1 quickstart · sample app · scripted replay · no model-provider calls")
+    print("StateLens quickstart · sample app · scripted replay · no model-provider calls")
     print(f"Fixture {_display(fixture)} (case {case.id})")
     budgets = [case.initial.budget] + [u.value for u in case.updates if u.field == "budget"]
     print("Budget " + " -> ".join(map(_inr, budgets)))
@@ -472,7 +472,7 @@ def main(argv=None):
     which.add_argument("--fixed", action="store_true", help="test the corrected version only")
     which.add_argument("--both", action="store_true", help="test both versions side by side")
     which.add_argument("--demo", action="store_true",
-                       help="v0.1 quickstart: original vs corrected on the saved stale-budget "
+                       help="quickstart: original vs corrected on the saved stale-budget "
                             "fixture (or one FILE), controlled reruns and an HTML report")
     parser.add_argument("--replay", action="store_true",
                         help="planner uses frozen model responses from integrations/recordings")
