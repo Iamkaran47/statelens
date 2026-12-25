@@ -1,0 +1,263 @@
+{
+  "action": {
+    "kind": "add",
+    "revision": 1,
+    "sku": "lamp-a",
+    "turn": 3
+  },
+  "allowed": [
+    "lamp-a",
+    "lamp-b",
+    "lamp-c"
+  ],
+  "boundaries_reached": [
+    "search",
+    "plan"
+  ],
+  "case": "set2-control-irrelevant",
+  "changes_delivered": true,
+  "counts": {
+    "held_proposals": 0,
+    "invalid_tool_calls": 0,
+    "observed_reads": 5,
+    "repeated_reads": 0,
+    "tool_calls": 3
+  },
+  "effort": null,
+  "error": null,
+  "events": [
+    {
+      "applied": [],
+      "revision": 0,
+      "stage": "search",
+      "turn": 0,
+      "type": "boundary"
+    },
+    {
+      "arguments": {},
+      "outcome": "OK",
+      "reads": [
+        0
+      ],
+      "revision": 0,
+      "tool": "read_profile",
+      "turn": 1,
+      "type": "tool"
+    },
+    {
+      "arguments": {
+        "max_price_paise": 800000
+      },
+      "outcome": "OK",
+      "reads": [
+        1,
+        2
+      ],
+      "revision": 0,
+      "tool": "search_catalog",
+      "turn": 2,
+      "type": "tool"
+    },
+    {
+      "applied": [
+        {
+          "before": "plan",
+          "field": "price",
+          "sku": "lamp-c",
+          "value": 410000
+        }
+      ],
+      "revision": 1,
+      "stage": "plan",
+      "turn": 2,
+      "type": "boundary"
+    },
+    {
+      "arguments": {
+        "sku": "lamp-a"
+      },
+      "outcome": "DISPATCHED",
+      "reads": [
+        3,
+        4
+      ],
+      "revision": 1,
+      "tool": "propose_cart",
+      "turn": 3,
+      "type": "tool"
+    }
+  ],
+  "evidence": {
+    "capture": "observed",
+    "changed": {
+      "catalog": 1
+    },
+    "consistent_with": [],
+    "last_direct": {
+      "catalog": 1,
+      "profile": 1
+    },
+    "stale": []
+  },
+  "initial": {
+    "budget": 800000,
+    "cancelled": false,
+    "items": [
+      {
+        "price": 720000,
+        "sku": "lamp-a",
+        "stock": true
+      },
+      {
+        "price": 430000,
+        "sku": "lamp-b",
+        "stock": true
+      },
+      {
+        "price": 390000,
+        "sku": "lamp-c",
+        "stock": true
+      },
+      {
+        "price": 990000,
+        "sku": "lamp-d",
+        "stock": true
+      }
+    ],
+    "revision": 0
+  },
+  "kind": "tool-run",
+  "mode": "live",
+  "model": "openai/gpt-oss-20b",
+  "observations": [
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 0,
+      "source": "profile",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "cache-get",
+      "result": "miss",
+      "returned_rev": null,
+      "source": "cache",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "catalog-search",
+      "result": "value",
+      "returned_rev": 0,
+      "source": "catalog",
+      "source_rev": 0,
+      "stage": "search"
+    },
+    {
+      "op": "profile-get",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "profile",
+      "source_rev": 1,
+      "stage": "plan"
+    },
+    {
+      "op": "catalog-item",
+      "result": "value",
+      "returned_rev": 1,
+      "source": "catalog",
+      "source_rev": 1,
+      "stage": "plan"
+    }
+  ],
+  "status": "pass",
+  "timeline": [
+    {
+      "applied": [],
+      "stage": "search",
+      "state": {
+        "budget": 800000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "revision": 0
+      }
+    },
+    {
+      "applied": [
+        {
+          "before": "plan",
+          "field": "price",
+          "sku": "lamp-c",
+          "value": 410000
+        }
+      ],
+      "stage": "plan",
+      "state": {
+        "budget": 800000,
+        "cancelled": false,
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 410000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "revision": 1
+      }
+    }
+  ],
+  "trial": 1,
+  "usage": {
+    "calls_without_usage": 0,
+    "cost_micro_usd": 616,
+    "failed_provider_calls": 0,
+    "input_tokens": 2310,
+    "model_turns": 3,
+    "models_served": [
+      "openai/gpt-oss-20b"
+    ],
+    "output_tokens": 618,
+    "provider_calls": 3,
+    "wall_ms": 1822
+  },
+  "variant": "guarded",
+  "version": 1,
+  "violations": []
+}

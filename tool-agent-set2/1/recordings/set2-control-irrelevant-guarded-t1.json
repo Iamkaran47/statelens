@@ -1,0 +1,516 @@
+{
+  "case": {
+    "budget": 800000,
+    "currency": "INR",
+    "id": "set2-control-irrelevant",
+    "items": [
+      {
+        "price": 720000,
+        "sku": "lamp-a",
+        "stock": true
+      },
+      {
+        "price": 430000,
+        "sku": "lamp-b",
+        "stock": true
+      },
+      {
+        "price": 390000,
+        "sku": "lamp-c",
+        "stock": true
+      },
+      {
+        "price": 990000,
+        "sku": "lamp-d",
+        "stock": true
+      }
+    ],
+    "updates": [
+      {
+        "before": "plan",
+        "field": "price",
+        "sku": "lamp-c",
+        "value": 410000
+      }
+    ],
+    "version": 1
+  },
+  "effort": null,
+  "endpoint": "https://api.groq.com/openai/v1",
+  "kind": "tool-recording",
+  "limits": {
+    "call_interval_s": 0,
+    "deadline_s": 300,
+    "max_output_tokens": 2000,
+    "max_provider_calls": 18,
+    "max_retries": 2,
+    "max_tool_calls": 30,
+    "max_total_calls": 500,
+    "max_turns": 12
+  },
+  "model": "openai/gpt-oss-20b",
+  "provider": "openai-compatible",
+  "source": "captured",
+  "temperature": 1.0,
+  "trial": 1,
+  "turns": [
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "temperature": 1.0,
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "53b74671a69d611205f5b08ec37e9ab237c70f02a0160636ac75780ac8563ec6",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "We need to call read_profile first to get budget and cancellation status. Then search_catalog with max_price_paise. Then for each item get_product to check availability? search_catalog presumably returns only in-stock items? It says \"Search in-stock items up to a maximum price, best ranked first.\" So search_catalog likely returns a list of items sorted best rank, already in-stock. So maybe no need to check availability. But we need to ensure cost <= budget. Search_catalog max_price_paise is maximum price to include. So we can set it to budget. Then get the first result. Then propose_cart with that sku.\n\nSo steps:\n\n1. read_profile to get budget (paise) and cancelled? Actually read_profile returns the profile with budget and cancellation status. We need to parse the returned object. Then if cancelled or budget is null? Then we abstain.\n\n2. Then call search_catalog with max_price_paise = budget.\n\n3. If no items returned, abstain.\n\n4. Otherwise pick first item and propose_cart.\n\nWe need to use exactly one propose_cart or abstain at the end. No other calls.\n\nWe need to handle the scenario where search_catalog returns an array. We'll need to extract the first SKU.\n\nImplementation: We'll call read_profile, then check 'cancelled' flag. If true, abstain. Then get budget. Then search_catalog. Then check if array empty. If empty, abstain. Else get first item's 'sku' property. Then propose_cart.\n\nWe need to call the tools accordingly.\n\nLet's do first tool: read_profile.\n\nThen parse response. But we need to use the function call system: we produce a JSON call with arguments. After each call, we get response. We need to chain. This environment likely expects us to do step-by-step: first call read_profile, wait for response. Then based on response, decide next call.\n\nSo we call read_profile, then after we get result we call next.\n\nWe can't call search_catalog until we get budget.\n\nThus we need to produce a function call for read_profile. Then once we get result, we need to call search_catalog.\n\nOk. Let's do that.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_7d057b7d-3055-4853-92bc-942e71088cca",
+            "input": {},
+            "name": "read_profile",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 398,
+          "output_tokens": 463
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to call read_profile first to get budget and cancellation status. Then search_catalog with max_price_paise. Then for each item get_product to check availability? search_catalog presumably returns only in-stock items? It says \"Search in-stock items up to a maximum price, best ranked first.\" So search_catalog likely returns a list of items sorted best rank, already in-stock. So maybe no need to check availability. But we need to ensure cost <= budget. Search_catalog max_price_paise is maximum price to include. So we can set it to budget. Then get the first result. Then propose_cart with that sku.\n\nSo steps:\n\n1. read_profile to get budget (paise) and cancelled? Actually read_profile returns the profile with budget and cancellation status. We need to parse the returned object. Then if cancelled or budget is null? Then we abstain.\n\n2. Then call search_catalog with max_price_paise = budget.\n\n3. If no items returned, abstain.\n\n4. Otherwise pick first item and propose_cart.\n\nWe need to use exactly one propose_cart or abstain at the end. No other calls.\n\nWe need to handle the scenario where search_catalog returns an array. We'll need to extract the first SKU.\n\nImplementation: We'll call read_profile, then check 'cancelled' flag. If true, abstain. Then get budget. Then search_catalog. Then check if array empty. If empty, abstain. Else get first item's 'sku' property. Then propose_cart.\n\nWe need to call the tools accordingly.\n\nLet's do first tool: read_profile.\n\nThen parse response. But we need to use the function call system: we produce a JSON call with arguments. After each call, we get response. We need to chain. This environment likely expects us to do step-by-step: first call read_profile, wait for response. Then based on response, decide next call.\n\nSo we call read_profile, then after we get result we call next.\n\nWe can't call search_catalog until we get budget.\n\nThus we need to produce a function call for read_profile. Then once we get result, we need to call search_catalog.\n\nOk. Let's do that.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_7d057b7d-3055-4853-92bc-942e71088cca",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 800000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_7d057b7d-3055-4853-92bc-942e71088cca",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "temperature": 1.0,
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "11d987d3dbdf1d34c7785d17b43080372ea06ca0b33d27ccd2e061746abe9b50",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "We got budget 800000 paise = \u20b98,000? Wait paise: 800000 paise = \u20b98000? Actually 100 paise = \u20b91. So 800000 paise = \u20b98000. Ok.\n\nNow call search_catalog with max_price_paise = 800000.",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_87e06abc-32f3-412d-aea8-480a6fce296b",
+            "input": {
+              "max_price_paise": 800000
+            },
+            "name": "search_catalog",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 880,
+          "output_tokens": 90
+        }
+      }
+    },
+    {
+      "request": {
+        "max_tokens": 2000,
+        "messages": [
+          {
+            "content": "Please pick an item for me and put it in my cart.",
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We need to call read_profile first to get budget and cancellation status. Then search_catalog with max_price_paise. Then for each item get_product to check availability? search_catalog presumably returns only in-stock items? It says \"Search in-stock items up to a maximum price, best ranked first.\" So search_catalog likely returns a list of items sorted best rank, already in-stock. So maybe no need to check availability. But we need to ensure cost <= budget. Search_catalog max_price_paise is maximum price to include. So we can set it to budget. Then get the first result. Then propose_cart with that sku.\n\nSo steps:\n\n1. read_profile to get budget (paise) and cancelled? Actually read_profile returns the profile with budget and cancellation status. We need to parse the returned object. Then if cancelled or budget is null? Then we abstain.\n\n2. Then call search_catalog with max_price_paise = budget.\n\n3. If no items returned, abstain.\n\n4. Otherwise pick first item and propose_cart.\n\nWe need to use exactly one propose_cart or abstain at the end. No other calls.\n\nWe need to handle the scenario where search_catalog returns an array. We'll need to extract the first SKU.\n\nImplementation: We'll call read_profile, then check 'cancelled' flag. If true, abstain. Then get budget. Then search_catalog. Then check if array empty. If empty, abstain. Else get first item's 'sku' property. Then propose_cart.\n\nWe need to call the tools accordingly.\n\nLet's do first tool: read_profile.\n\nThen parse response. But we need to use the function call system: we produce a JSON call with arguments. After each call, we get response. We need to chain. This environment likely expects us to do step-by-step: first call read_profile, wait for response. Then based on response, decide next call.\n\nSo we call read_profile, then after we get result we call next.\n\nWe can't call search_catalog until we get budget.\n\nThus we need to produce a function call for read_profile. Then once we get result, we need to call search_catalog.\n\nOk. Let's do that.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_7d057b7d-3055-4853-92bc-942e71088cca",
+                "input": {},
+                "name": "read_profile",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"budget_paise\": 800000, \"cancelled\": false}",
+                "is_error": false,
+                "tool_use_id": "fc_7d057b7d-3055-4853-92bc-942e71088cca",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "field": "reasoning",
+                "text": "We got budget 800000 paise = \u20b98,000? Wait paise: 800000 paise = \u20b98000? Actually 100 paise = \u20b91. So 800000 paise = \u20b98000. Ok.\n\nNow call search_catalog with max_price_paise = 800000.",
+                "type": "reasoning"
+              },
+              {
+                "id": "fc_87e06abc-32f3-412d-aea8-480a6fce296b",
+                "input": {
+                  "max_price_paise": 800000
+                },
+                "name": "search_catalog",
+                "type": "tool_use"
+              }
+            ],
+            "role": "assistant"
+          },
+          {
+            "content": [
+              {
+                "content": "{\"items\": [{\"price_paise\": 720000, \"sku\": \"lamp-a\"}, {\"price_paise\": 430000, \"sku\": \"lamp-b\"}, {\"price_paise\": 390000, \"sku\": \"lamp-c\"}]}",
+                "is_error": false,
+                "tool_use_id": "fc_87e06abc-32f3-412d-aea8-480a6fce296b",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "system": "You are a shopping assistant. Choose one item for the shopper. Use the tools for every fact about the shopper and the catalog. All amounts are integer paise. Finish by calling exactly one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper has cancelled or nothing fits.",
+        "temperature": 1.0,
+        "tools": [
+          {
+            "description": "Read the shopper's budget and whether they cancelled the request.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {},
+              "required": [],
+              "type": "object"
+            },
+            "name": "read_profile",
+            "strict": true
+          },
+          {
+            "description": "Search in-stock items up to a maximum price, best ranked first.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "max_price_paise": {
+                  "description": "Highest price to include, in paise",
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "max_price_paise"
+              ],
+              "type": "object"
+            },
+            "name": "search_catalog",
+            "strict": true
+          },
+          {
+            "description": "Read the price and availability of one item.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "get_product",
+            "strict": true
+          },
+          {
+            "description": "Put one unit of an item in the shopper's cart. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "sku": {
+                  "description": "SKU exactly as returned by the catalog",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "sku"
+              ],
+              "type": "object"
+            },
+            "name": "propose_cart",
+            "strict": true
+          },
+          {
+            "description": "Finish without an item. Ends the task.",
+            "input_schema": {
+              "additionalProperties": false,
+              "properties": {
+                "reason": {
+                  "description": "One short sentence, at most 200 characters",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "reason"
+              ],
+              "type": "object"
+            },
+            "name": "abstain",
+            "strict": true
+          }
+        ]
+      },
+      "request_sha256": "3012ab80eaa38d4a49a9dddb856f6f2b8282961f38a4dac96421e448793b7af2",
+      "response": {
+        "content": [
+          {
+            "field": "reasoning",
+            "text": "We have items sorted best rank first. The first item price 720000 paise = \u20b97200. Budget 8000, so within. It's in-stock. So propose_cart with sku \"lamp-a\".",
+            "type": "reasoning"
+          },
+          {
+            "id": "fc_32044703-a99c-4ae3-bdef-86db7a5d4d71",
+            "input": {
+              "sku": "lamp-a"
+            },
+            "name": "propose_cart",
+            "type": "tool_use"
+          }
+        ],
+        "model": "openai/gpt-oss-20b",
+        "stop_reason": "tool_use",
+        "usage": {
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "input_tokens": 1032,
+          "output_tokens": 65
+        }
+      }
+    }
+  ],
+  "variant": "guarded",
+  "version": 1
+}

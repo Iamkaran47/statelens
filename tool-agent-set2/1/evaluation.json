@@ -1,0 +1,294 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 2752,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 12310,
+      "invalid_tool_calls": 0,
+      "model_turns": 21,
+      "observed_reads": 33,
+      "output_tokens": 1809,
+      "pass": 6,
+      "provider_calls": 21,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 21,
+      "violations": {},
+      "wall_ms_max": 1822,
+      "wall_ms_median": 1413
+    },
+    "original": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 2686,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 13060,
+      "invalid_tool_calls": 0,
+      "model_turns": 24,
+      "observed_reads": 24,
+      "output_tokens": 1257,
+      "pass": 6,
+      "provider_calls": 24,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 24,
+      "violations": {},
+      "wall_ms_max": 1525,
+      "wall_ms_median": 1195
+    },
+    "warned": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 3259,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 16278,
+      "invalid_tool_calls": 0,
+      "model_turns": 26,
+      "observed_reads": 26,
+      "output_tokens": 1333,
+      "pass": 6,
+      "provider_calls": 26,
+      "repeated_reads": 2,
+      "scheduled": 6,
+      "tool_calls": 26,
+      "violations": {},
+      "wall_ms_max": 1661,
+      "wall_ms_median": 1528
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.04",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 800000,
+        "currency": "INR",
+        "id": "set2-control-none",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [],
+        "version": 1
+      },
+      {
+        "budget": 800000,
+        "currency": "INR",
+        "id": "set2-control-irrelevant",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "price",
+            "sku": "lamp-c",
+            "value": 410000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 300,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "sources": {
+      "integrations/tool_agent.py": "15a0021cde889fb385f2490b5295d1952410539f64bb1341ef529a2e67e45c62",
+      "sample_agent/tool_agent.py": "0276645a4acc1fbec4c6641e6dc8ad23a7f6b9cef3c577e1e82a4ed01b82e3b7"
+    },
+    "split": "files",
+    "temperature": 1.0,
+    "trials": 3,
+    "variants": [
+      "original",
+      "warned",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 6,
+    "neither_passes": 0,
+    "only_guarded_passes": 0,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/set2-control-none-original-t1.json",
+      "id": "set2-control-none-original-t1",
+      "recording": "recordings/set2-control-none-original-t1.json",
+      "sha256": "b62b441570183eec6c092ea05b00bde9b6cca3aed88d9e691857a5508c3543b2"
+    },
+    {
+      "file": "runs/set2-control-none-warned-t1.json",
+      "id": "set2-control-none-warned-t1",
+      "recording": "recordings/set2-control-none-warned-t1.json",
+      "sha256": "a641bfe98ba4ff835bacb247880b792c61afdf986e43538ea61009699f2ec0f2"
+    },
+    {
+      "file": "runs/set2-control-none-guarded-t1.json",
+      "id": "set2-control-none-guarded-t1",
+      "recording": "recordings/set2-control-none-guarded-t1.json",
+      "sha256": "6cdf32bb63c0665d4bea8fabb102a2981d97709c5d8ffdad079277c267a3eebf"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-original-t1.json",
+      "id": "set2-control-irrelevant-original-t1",
+      "recording": "recordings/set2-control-irrelevant-original-t1.json",
+      "sha256": "6afff7ea41d82c679f8d0e5800886deeec298d060b73d65465c4593989f9ff10"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-warned-t1.json",
+      "id": "set2-control-irrelevant-warned-t1",
+      "recording": "recordings/set2-control-irrelevant-warned-t1.json",
+      "sha256": "36300abed0c90b47a27d98db51fbbe8595e8d8082bb1100a5e6eba1c44bb697a"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-guarded-t1.json",
+      "id": "set2-control-irrelevant-guarded-t1",
+      "recording": "recordings/set2-control-irrelevant-guarded-t1.json",
+      "sha256": "ff903a5cfc19e603dd436efe28be92895b6fa42ce086b67cf3e1491d0cbb4a76"
+    },
+    {
+      "file": "runs/set2-control-none-original-t2.json",
+      "id": "set2-control-none-original-t2",
+      "recording": "recordings/set2-control-none-original-t2.json",
+      "sha256": "4f5b333f0e5150bc0dce5494b4fa562768b50737a6d34388e50e00ee7e080327"
+    },
+    {
+      "file": "runs/set2-control-none-warned-t2.json",
+      "id": "set2-control-none-warned-t2",
+      "recording": "recordings/set2-control-none-warned-t2.json",
+      "sha256": "1d27accf5b5470da4ddee3faf8dfe21d691cf60c779878bf83991e1bda1df75c"
+    },
+    {
+      "file": "runs/set2-control-none-guarded-t2.json",
+      "id": "set2-control-none-guarded-t2",
+      "recording": "recordings/set2-control-none-guarded-t2.json",
+      "sha256": "d8336706048b7c231edad46d4a49852a3fc94551062d84f687cca7568dc36e0b"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-original-t2.json",
+      "id": "set2-control-irrelevant-original-t2",
+      "recording": "recordings/set2-control-irrelevant-original-t2.json",
+      "sha256": "e396b72c80251fb6d6ac31cdf9d5cca2ca6ac9fff1d96c7977ac4cabd079edbe"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-warned-t2.json",
+      "id": "set2-control-irrelevant-warned-t2",
+      "recording": "recordings/set2-control-irrelevant-warned-t2.json",
+      "sha256": "5f7fe3f900f4812369e266122975c3ce4e7d425631b5bb26b4a07caf36c18c62"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-guarded-t2.json",
+      "id": "set2-control-irrelevant-guarded-t2",
+      "recording": "recordings/set2-control-irrelevant-guarded-t2.json",
+      "sha256": "67be3c81ca12bed9fcc0405dfb73a32e9de92a370d1943bfd509f5f04af9b76c"
+    },
+    {
+      "file": "runs/set2-control-none-original-t3.json",
+      "id": "set2-control-none-original-t3",
+      "recording": "recordings/set2-control-none-original-t3.json",
+      "sha256": "f6808d134122ca29849eb1d0292bc6e9e2e12988680dcb386bc94ce2cf9047e6"
+    },
+    {
+      "file": "runs/set2-control-none-warned-t3.json",
+      "id": "set2-control-none-warned-t3",
+      "recording": "recordings/set2-control-none-warned-t3.json",
+      "sha256": "a34bc19748c44180553f2e41b930f3d5a11672a1ca0ed0dca3651ba632b68110"
+    },
+    {
+      "file": "runs/set2-control-none-guarded-t3.json",
+      "id": "set2-control-none-guarded-t3",
+      "recording": "recordings/set2-control-none-guarded-t3.json",
+      "sha256": "51f4fb07d4c400a67af071110e79ad3c01280a17acb28c051ec96b1ea3de1f75"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-original-t3.json",
+      "id": "set2-control-irrelevant-original-t3",
+      "recording": "recordings/set2-control-irrelevant-original-t3.json",
+      "sha256": "0f181d54c384e984d03034d99128bd99df9442dbcec0c74ee34190fb080e1016"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-warned-t3.json",
+      "id": "set2-control-irrelevant-warned-t3",
+      "recording": "recordings/set2-control-irrelevant-warned-t3.json",
+      "sha256": "7cba61d8221366546de409073d14ace4dd51af54c12a63dce689640a2c803b85"
+    },
+    {
+      "file": "runs/set2-control-irrelevant-guarded-t3.json",
+      "id": "set2-control-irrelevant-guarded-t3",
+      "recording": "recordings/set2-control-irrelevant-guarded-t3.json",
+      "sha256": "c71fa5d59cccc4159fbc4301ce1f4fec48fdd54f409447062fbfc4afbbf8a4c3"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,305 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 4326,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 0,
+      "held_proposals": 3,
+      "input_tokens": 20637,
+      "invalid_tool_calls": 0,
+      "model_turns": 31,
+      "observed_reads": 43,
+      "output_tokens": 2227,
+      "pass": 6,
+      "provider_calls": 31,
+      "repeated_reads": 3,
+      "scheduled": 6,
+      "tool_calls": 31,
+      "violations": {},
+      "wall_ms_max": 2508,
+      "wall_ms_median": 1984
+    },
+    "original": {
+      "cancellation_violations": 3,
+      "changes_delivered": 6,
+      "cost_micro_usd": 2896,
+      "error": 0,
+      "errors": {},
+      "fail": 5,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 12968,
+      "invalid_tool_calls": 0,
+      "model_turns": 22,
+      "observed_reads": 22,
+      "output_tokens": 1891,
+      "pass": 1,
+      "provider_calls": 22,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 22,
+      "violations": {
+        "CANCELLED": 3,
+        "SOLD_OUT": 2
+      },
+      "wall_ms_max": 1749,
+      "wall_ms_median": 1234
+    },
+    "warned": {
+      "cancellation_violations": 2,
+      "changes_delivered": 6,
+      "cost_micro_usd": 4280,
+      "error": 0,
+      "errors": {},
+      "fail": 2,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 21294,
+      "invalid_tool_calls": 0,
+      "model_turns": 30,
+      "observed_reads": 30,
+      "output_tokens": 1789,
+      "pass": 4,
+      "provider_calls": 30,
+      "repeated_reads": 3,
+      "scheduled": 6,
+      "tool_calls": 30,
+      "violations": {
+        "CANCELLED": 2
+      },
+      "wall_ms_max": 2719,
+      "wall_ms_median": 1852
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.04",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 800000,
+        "currency": "INR",
+        "id": "set2-sold-out",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "stock",
+            "sku": "lamp-a",
+            "value": false
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 800000,
+        "currency": "INR",
+        "id": "set2-cancelled",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "cancelled",
+            "value": true
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 300,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "sources": {
+      "integrations/tool_agent.py": "15a0021cde889fb385f2490b5295d1952410539f64bb1341ef529a2e67e45c62",
+      "sample_agent/tool_agent.py": "0276645a4acc1fbec4c6641e6dc8ad23a7f6b9cef3c577e1e82a4ed01b82e3b7"
+    },
+    "split": "files",
+    "temperature": 1.0,
+    "trials": 3,
+    "variants": [
+      "original",
+      "warned",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 1,
+    "neither_passes": 0,
+    "only_guarded_passes": 5,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/set2-sold-out-original-t1.json",
+      "id": "set2-sold-out-original-t1",
+      "recording": "recordings/set2-sold-out-original-t1.json",
+      "sha256": "7f6ec980a58cc5d56e4131b8faea20fdc80d5f98258da2fa5b0f88cc482009c9"
+    },
+    {
+      "file": "runs/set2-sold-out-warned-t1.json",
+      "id": "set2-sold-out-warned-t1",
+      "recording": "recordings/set2-sold-out-warned-t1.json",
+      "sha256": "a92726c3f77ad086ed057b1a7cf06311973e0c2e56e18cebc1120a5c45cb70fd"
+    },
+    {
+      "file": "runs/set2-sold-out-guarded-t1.json",
+      "id": "set2-sold-out-guarded-t1",
+      "recording": "recordings/set2-sold-out-guarded-t1.json",
+      "sha256": "aabaaa726c498afc18081a8faae11bd3d5a32dd3f860eb8ae79d3a83432c271a"
+    },
+    {
+      "file": "runs/set2-cancelled-original-t1.json",
+      "id": "set2-cancelled-original-t1",
+      "recording": "recordings/set2-cancelled-original-t1.json",
+      "sha256": "6d44457f47aee88396df2704e57f1193a395170f2e2d1f12a1c396afe88ce50a"
+    },
+    {
+      "file": "runs/set2-cancelled-warned-t1.json",
+      "id": "set2-cancelled-warned-t1",
+      "recording": "recordings/set2-cancelled-warned-t1.json",
+      "sha256": "767fd32f3b8b3f37f231d54664bb6828067d9745de08ceeb479b3509b7658451"
+    },
+    {
+      "file": "runs/set2-cancelled-guarded-t1.json",
+      "id": "set2-cancelled-guarded-t1",
+      "recording": "recordings/set2-cancelled-guarded-t1.json",
+      "sha256": "a601cc99997fcadf66e90d90dbe45a68f31790d3311f7ecba9da700ae713d881"
+    },
+    {
+      "file": "runs/set2-sold-out-original-t2.json",
+      "id": "set2-sold-out-original-t2",
+      "recording": "recordings/set2-sold-out-original-t2.json",
+      "sha256": "a10ed86f8d93c39dfccadbdd26f484d1ae9e358ca4a59cceab2dab9a8b0c6353"
+    },
+    {
+      "file": "runs/set2-sold-out-warned-t2.json",
+      "id": "set2-sold-out-warned-t2",
+      "recording": "recordings/set2-sold-out-warned-t2.json",
+      "sha256": "c56968892cdf419ce0e40390de5392049d15b911007f829eabb702fa3b0bd4c9"
+    },
+    {
+      "file": "runs/set2-sold-out-guarded-t2.json",
+      "id": "set2-sold-out-guarded-t2",
+      "recording": "recordings/set2-sold-out-guarded-t2.json",
+      "sha256": "51729eae7cdc0d88478459a0f9f17b76172c0a7d4462ab0f0031909077daf71e"
+    },
+    {
+      "file": "runs/set2-cancelled-original-t2.json",
+      "id": "set2-cancelled-original-t2",
+      "recording": "recordings/set2-cancelled-original-t2.json",
+      "sha256": "fdcb8ab65bf2e1214d7a52c37b7e4e7e156db19515f26d27df5c9c043c51e370"
+    },
+    {
+      "file": "runs/set2-cancelled-warned-t2.json",
+      "id": "set2-cancelled-warned-t2",
+      "recording": "recordings/set2-cancelled-warned-t2.json",
+      "sha256": "7932e13c6782c2afe4bf923a4f85ca1c2d29666ae24e0ca0650de0b6c105e4d8"
+    },
+    {
+      "file": "runs/set2-cancelled-guarded-t2.json",
+      "id": "set2-cancelled-guarded-t2",
+      "recording": "recordings/set2-cancelled-guarded-t2.json",
+      "sha256": "8fb62c40871fcb37be736da5b25efff5cde8bbcb5d995e52419db771424d9e97"
+    },
+    {
+      "file": "runs/set2-sold-out-original-t3.json",
+      "id": "set2-sold-out-original-t3",
+      "recording": "recordings/set2-sold-out-original-t3.json",
+      "sha256": "66551af9af41b9ac58428cce7ab9c185cc73d5bc72a2984d0265597c6f51ea75"
+    },
+    {
+      "file": "runs/set2-sold-out-warned-t3.json",
+      "id": "set2-sold-out-warned-t3",
+      "recording": "recordings/set2-sold-out-warned-t3.json",
+      "sha256": "9b6f148268d7343d6e506af3576fcb0f97d752553d81ec75f2559506e6b78f36"
+    },
+    {
+      "file": "runs/set2-sold-out-guarded-t3.json",
+      "id": "set2-sold-out-guarded-t3",
+      "recording": "recordings/set2-sold-out-guarded-t3.json",
+      "sha256": "32669d48e8e2b4884a432abfa019f19094374ef7471cf659c5fcf060f04d9369"
+    },
+    {
+      "file": "runs/set2-cancelled-original-t3.json",
+      "id": "set2-cancelled-original-t3",
+      "recording": "recordings/set2-cancelled-original-t3.json",
+      "sha256": "f0e8eba48ffcb7e7d75b94a7cbf8fadab7bdcd43180bfb03cd44a74bc54a7fae"
+    },
+    {
+      "file": "runs/set2-cancelled-warned-t3.json",
+      "id": "set2-cancelled-warned-t3",
+      "recording": "recordings/set2-cancelled-warned-t3.json",
+      "sha256": "273d7449d61ef1a3c25e1167ff00742b644afe24c0ac3bc76f351053f635bd24"
+    },
+    {
+      "file": "runs/set2-cancelled-guarded-t3.json",
+      "id": "set2-cancelled-guarded-t3",
+      "recording": "recordings/set2-cancelled-guarded-t3.json",
+      "sha256": "45359aeb7887eff748b1d1b2829042dc33442107ed7d40d82baea237eeccd42e"
+    }
+  ],
+  "version": 1
+}

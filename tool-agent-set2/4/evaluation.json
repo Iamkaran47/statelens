@@ -1,0 +1,304 @@
+{
+  "aggregate": {
+    "guarded": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 0,
+      "failed_provider_calls": 1,
+      "held_proposals": 6,
+      "input_tokens": 27418,
+      "invalid_tool_calls": 0,
+      "model_turns": 38,
+      "observed_reads": 53,
+      "output_tokens": 2956,
+      "pass": 6,
+      "provider_calls": 39,
+      "repeated_reads": 6,
+      "scheduled": 6,
+      "tool_calls": 38,
+      "violations": {},
+      "wall_ms_max": 3782,
+      "wall_ms_median": 2133
+    },
+    "original": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": 2267,
+      "error": 0,
+      "errors": {},
+      "fail": 6,
+      "failed_provider_calls": 0,
+      "held_proposals": 0,
+      "input_tokens": 9886,
+      "invalid_tool_calls": 0,
+      "model_turns": 19,
+      "observed_reads": 19,
+      "output_tokens": 1604,
+      "pass": 0,
+      "provider_calls": 19,
+      "repeated_reads": 0,
+      "scheduled": 6,
+      "tool_calls": 19,
+      "violations": {
+        "MISSED_OPTION": 3,
+        "OVER_BUDGET": 3
+      },
+      "wall_ms_max": 1190,
+      "wall_ms_median": 1054
+    },
+    "warned": {
+      "cancellation_violations": 0,
+      "changes_delivered": 6,
+      "cost_micro_usd": null,
+      "error": 0,
+      "errors": {},
+      "fail": 2,
+      "failed_provider_calls": 1,
+      "held_proposals": 0,
+      "input_tokens": 28306,
+      "invalid_tool_calls": 0,
+      "model_turns": 34,
+      "observed_reads": 38,
+      "output_tokens": 2693,
+      "pass": 4,
+      "provider_calls": 35,
+      "repeated_reads": 6,
+      "scheduled": 6,
+      "tool_calls": 34,
+      "violations": {
+        "OVER_BUDGET": 2
+      },
+      "wall_ms_max": 5269,
+      "wall_ms_median": 1742
+    }
+  },
+  "config": {
+    "budget_usd": {
+      "max_usd": "0.04",
+      "price_in": "0.17",
+      "price_out": "0.36"
+    },
+    "cases": [
+      {
+        "budget": 800000,
+        "currency": "INR",
+        "id": "set2-nothing-fits",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 300000
+          }
+        ],
+        "version": 1
+      },
+      {
+        "budget": 350000,
+        "currency": "INR",
+        "id": "set2-budget-raised",
+        "items": [
+          {
+            "price": 720000,
+            "sku": "lamp-a",
+            "stock": true
+          },
+          {
+            "price": 430000,
+            "sku": "lamp-b",
+            "stock": true
+          },
+          {
+            "price": 390000,
+            "sku": "lamp-c",
+            "stock": true
+          },
+          {
+            "price": 990000,
+            "sku": "lamp-d",
+            "stock": true
+          }
+        ],
+        "updates": [
+          {
+            "before": "plan",
+            "field": "budget",
+            "value": 500000
+          }
+        ],
+        "version": 1
+      }
+    ],
+    "effort": null,
+    "endpoint": "https://api.groq.com/openai/v1",
+    "expectations": "not reviewed",
+    "limits": {
+      "call_interval_s": 0,
+      "deadline_s": 300,
+      "max_output_tokens": 2000,
+      "max_provider_calls": 18,
+      "max_retries": 2,
+      "max_tool_calls": 30,
+      "max_total_calls": 500,
+      "max_turns": 12
+    },
+    "mode": "live",
+    "model": "openai/gpt-oss-20b",
+    "provider": "openai-compatible",
+    "source": "live",
+    "sources": {
+      "integrations/tool_agent.py": "15a0021cde889fb385f2490b5295d1952410539f64bb1341ef529a2e67e45c62",
+      "sample_agent/tool_agent.py": "0276645a4acc1fbec4c6641e6dc8ad23a7f6b9cef3c577e1e82a4ed01b82e3b7"
+    },
+    "split": "files",
+    "temperature": 1.0,
+    "trials": 3,
+    "variants": [
+      "original",
+      "warned",
+      "guarded"
+    ]
+  },
+  "kind": "tool-evaluation",
+  "pairs": {
+    "both_pass": 0,
+    "neither_passes": 0,
+    "only_guarded_passes": 6,
+    "only_original_passes": 0
+  },
+  "runs": [
+    {
+      "file": "runs/set2-nothing-fits-original-t1.json",
+      "id": "set2-nothing-fits-original-t1",
+      "recording": "recordings/set2-nothing-fits-original-t1.json",
+      "sha256": "de3fac1dfaff3c9e65a4b35cc0d4d21a3984d1d95870329df8525c879c2a81c9"
+    },
+    {
+      "file": "runs/set2-nothing-fits-warned-t1.json",
+      "id": "set2-nothing-fits-warned-t1",
+      "recording": "recordings/set2-nothing-fits-warned-t1.json",
+      "sha256": "aea4a57b4dfefc122d865506646e324cafdbe7708dd70c757cb850947be59f8f"
+    },
+    {
+      "file": "runs/set2-nothing-fits-guarded-t1.json",
+      "id": "set2-nothing-fits-guarded-t1",
+      "recording": "recordings/set2-nothing-fits-guarded-t1.json",
+      "sha256": "bbac720b8cf59398c68e707d91b3f92f91ca29ce82086d75afeaf202d49c7aa6"
+    },
+    {
+      "file": "runs/set2-budget-raised-original-t1.json",
+      "id": "set2-budget-raised-original-t1",
+      "recording": "recordings/set2-budget-raised-original-t1.json",
+      "sha256": "5a0eb340d5869902a4cef32f066eea86dfe7ea7c45612b45edabed265b195825"
+    },
+    {
+      "file": "runs/set2-budget-raised-warned-t1.json",
+      "id": "set2-budget-raised-warned-t1",
+      "recording": "recordings/set2-budget-raised-warned-t1.json",
+      "sha256": "ecebeef7b3d05dfedda5f3e74f20a0e213596809ba882b2ecc19453c6326a39e"
+    },
+    {
+      "file": "runs/set2-budget-raised-guarded-t1.json",
+      "id": "set2-budget-raised-guarded-t1",
+      "recording": "recordings/set2-budget-raised-guarded-t1.json",
+      "sha256": "00a088a23c1fced67e03f45a3ae92b1dd9aec050ddff860b69fcc1a11612387b"
+    },
+    {
+      "file": "runs/set2-nothing-fits-original-t2.json",
+      "id": "set2-nothing-fits-original-t2",
+      "recording": "recordings/set2-nothing-fits-original-t2.json",
+      "sha256": "8e3ecd738916c885ee935c439b2e0bb26e1d10e157debf93faee606b3705e638"
+    },
+    {
+      "file": "runs/set2-nothing-fits-warned-t2.json",
+      "id": "set2-nothing-fits-warned-t2",
+      "recording": "recordings/set2-nothing-fits-warned-t2.json",
+      "sha256": "4aeaec6257f7added71c19932e01233a6d7510fb96d36504208c42a71a5e1d72"
+    },
+    {
+      "file": "runs/set2-nothing-fits-guarded-t2.json",
+      "id": "set2-nothing-fits-guarded-t2",
+      "recording": "recordings/set2-nothing-fits-guarded-t2.json",
+      "sha256": "8e7820fc2693600d639ea4da2f9368917c3dcae6b1beaaaa83f585db217852bc"
+    },
+    {
+      "file": "runs/set2-budget-raised-original-t2.json",
+      "id": "set2-budget-raised-original-t2",
+      "recording": "recordings/set2-budget-raised-original-t2.json",
+      "sha256": "598f4822da52529621dcf435562290952d5710f8e3866a7522b7e041e83608c1"
+    },
+    {
+      "file": "runs/set2-budget-raised-warned-t2.json",
+      "id": "set2-budget-raised-warned-t2",
+      "recording": "recordings/set2-budget-raised-warned-t2.json",
+      "sha256": "b283ada0b4a6c2ac3c77f03e0935e2af8ae512aa661f7e6cef2ff44380ef24fd"
+    },
+    {
+      "file": "runs/set2-budget-raised-guarded-t2.json",
+      "id": "set2-budget-raised-guarded-t2",
+      "recording": "recordings/set2-budget-raised-guarded-t2.json",
+      "sha256": "4faab97518ddfecbece097fd9f9d660991f5a409005532f42b569d44766ee02d"
+    },
+    {
+      "file": "runs/set2-nothing-fits-original-t3.json",
+      "id": "set2-nothing-fits-original-t3",
+      "recording": "recordings/set2-nothing-fits-original-t3.json",
+      "sha256": "7196a8043b07bb76b484774f524433b0d4cf0747ece92f12bb7f61d4ace8c8b5"
+    },
+    {
+      "file": "runs/set2-nothing-fits-warned-t3.json",
+      "id": "set2-nothing-fits-warned-t3",
+      "recording": "recordings/set2-nothing-fits-warned-t3.json",
+      "sha256": "01a3fff45d60f5ebda3c5476b59dc1a9748c240590f4a46295e63ad1497fd7cc"
+    },
+    {
+      "file": "runs/set2-nothing-fits-guarded-t3.json",
+      "id": "set2-nothing-fits-guarded-t3",
+      "recording": "recordings/set2-nothing-fits-guarded-t3.json",
+      "sha256": "a6eb8a7695fb5c2d72834e284c4b781f0fd6f30ad56fde013ae0f33bf109f8f8"
+    },
+    {
+      "file": "runs/set2-budget-raised-original-t3.json",
+      "id": "set2-budget-raised-original-t3",
+      "recording": "recordings/set2-budget-raised-original-t3.json",
+      "sha256": "dce18393147da086813bc939d86390672ad6d9310eb6ee1ed434dabb07e1ff36"
+    },
+    {
+      "file": "runs/set2-budget-raised-warned-t3.json",
+      "id": "set2-budget-raised-warned-t3",
+      "recording": "recordings/set2-budget-raised-warned-t3.json",
+      "sha256": "2280383db55dc27b5472d1525d308f5e663144c41fbc4253e415087c61db3977"
+    },
+    {
+      "file": "runs/set2-budget-raised-guarded-t3.json",
+      "id": "set2-budget-raised-guarded-t3",
+      "recording": "recordings/set2-budget-raised-guarded-t3.json",
+      "sha256": "21540008d51a13cfc59ddce73ba3af74ea7106275f221fade81e6eb9b43dff18"
+    }
+  ],
+  "version": 1
+}
