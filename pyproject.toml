@@ -1,16 +1,27 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "statelens-pilot"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offline regression tests for shopping decisions under changing inputs"
+readme = "README.md"
 requires-python = ">=3.11"
 dependencies = []
+
+[project.optional-dependencies]
+# Only for opt-in live runs of integrations.tool_agent. Nothing else imports it.
+live = ["anthropic==2.25.0"]
 
 [project.scripts]
 statelens = "statelens.cli:main"
 
 [tool.setuptools]
-packages = ["statelens"]
+packages = ["statelens", "examples", "sample_agent", "integrations", "integrations.providers"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+examples = ["*.json"]
+sample_agent = ["incidents/*.json", "incidents/*.md"]
+integrations = ["cases/*.json", "tool_cases/*.json", "recordings/*.json"]

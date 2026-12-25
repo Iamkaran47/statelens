@@ -1,0 +1,11 @@
+include README.md AGENTS.md plan.md CHANGELOG.md
+graft docs
+graft examples
+graft integrations
+graft pilot
+graft sample
+graft sample_agent
+graft schemas
+graft scripts
+graft tests
+global-exclude __pycache__ *.py[cod]
