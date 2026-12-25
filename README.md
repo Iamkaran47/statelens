@@ -31,7 +31,7 @@ Then open `runs/quickstart/report.html` in a browser. It shows the budget droppi
 - **Some commands fail on purpose.** Exit code 1 means the agent under test made a wrong decision, which is what a failing example is meant to show. Exit code 2 means something broke.
 - **Amounts are whole paise.** `500000` means ₹5,000.
 - **From a clone, use `python3 -m statelens`.** The shorter `statelens` command exists only after `pip install`.
-- **The scope is narrow.** Shopping decisions only, in rupees, one item per task, driven as search, then plan, then cart. Testing your own code with `--adapter` needs Linux.
+- **The scope is narrow.** Shopping decisions only, in rupees, one item per task, driven as search, then plan, then cart. Your app must be Python and let you swap its profile, catalog and cart clients for fakes. There are no LangChain or LangGraph adapters, and testing your own code with `--adapter` needs Linux, not Windows.
 
 ## Quickstart: reproduce one failure and its fix
 
@@ -60,36 +60,11 @@ Result: original failure and corrected pass reproduced
 
 The command runs the original and the corrected sample assistant against the same saved fixture. The budget drops from INR 5,000 to INR 3,000 between planning and checkout. The original reuses its saved plan and proposes A at INR 4,500, and the normal evaluator returns `OVER_BUDGET`. The corrected version reads the budget again and proposes B at INR 2,500, which passes. It then reruns the stale-plan and stale-cache cases, and `examples/combined.json`, with one change to the environment at a time. Finally it runs both versions on the same 18 built-in scripted cases.
 
-Open **`runs/quickstart/report.html`** in a browser. It is a single static file with no scripts or external assets. Inspect it in this order:
+Open `runs/quickstart/report.html` in a browser. The first section shows the budget change and both proposals side by side; the sections below it show each step and every read the app made.
 
-1. **Before and after:** the budget going from ₹5,000 to ₹3,000, then the original and the corrected proposal side by side: the item the cart actually received, its price and the verdict.
-2. **What changed, step by step:** the fixture and the stage where the budget changed.
-3. **Evidence** (expand each version): every read, in order, with the source revision and the revision returned the application made. Rows tagged *captured* were logged by the fake clients, independent of the application. Versions tagged *claimed* are what the application reports about its own proposal. Missing evidence shows as *unknown*. In the original run, the checkout read a saved plan older than the budget change and no fresh budget read followed.
-4. **Controlled reruns:** for each case, which intervention removed the failure and which did not. Stale-plan passes only when the saved plan expires, stale-cache only when the cache expires, and `combined.json` fails under both (its gap is a missing price and stock check at checkout). The report describes the observed effect and leaves the cause open; a rerun shows what the outcome depends on, not a single proven cause.
-5. **Sample-app performance on scripted scenarios:** original 12/18, corrected 18/18 on the same 18 built-in cases (`statelens/cases.py`, `demo_cases`), with per-case results in `runs/quickstart/benchmark/results.json`. This uses the catalog-ranked planner because the scripted recording does not cover every case. It measures the sample fix, not any real agent.
+Exit code 0 means both expected outcomes were reproduced, 1 means an outcome differed, and 2 means an error. Everything here is a bundled sample with fake clients and replayed answers: no model, network or key is used.
 
-`python3 -m integrations.smoke` runs the same demo with network sockets blocked and checks the written JSON and HTML against the expected outcomes, the captured reads and a model-provider call count of zero. It also requires exit 1 on a fixture whose outcome differs. CI runs it on every push.
-
-**Follow-up exercise.** Lower the budget to ₹2,000, where neither item qualifies, and check that the corrected version stops:
-
-```bash
-mkdir -p runs
-sed 's/"value": 300000/"value": 200000/' sample_agent/incidents/budget-cut-stale-plan.json > runs/exercise-2000.json
-python3 -m integrations.shop_agent --fixed runs/exercise-2000.json --out runs/exercise   # exit 0, PASS
-python3 -m integrations.shop_agent runs/exercise-2000.json --out runs/exercise-orig     # exit 1, OVER_BUDGET
-```
-
-Open `runs/exercise/report.html`: the corrected version proposes *Stop* and nothing is eligible. The original still proposes A. `integrations/cases/no-match.json` is the same scenario kept as a control.
-
-Exit codes: 0 when both expected outcomes are reproduced; 1 when any outcome differs from the known incident (for example, `--demo integrations/cases/no-change.json`); 2 for an adapter error, a bad input or a report that could not be written. On 1 or 2 the report still shows what happened when it can be written. `--out DIR` changes the folder. The reference output is in `sample/quickstart/`, and CI checks that a clean checkout produces identical files.
-
-**What the quickstart demonstrates.** A bundled **sample** app (`sample_agent/shop.py`, not a real team's code), in-memory fake clients, a cart recorder that sends nothing, and planner answers replayed from a **scripted** recording (`integrations/recordings/shop-planner.json`). A request that is not in the recording is an error. No model provider, network, credentials or private data are used. The standalone check commands below keep their behaviour: a business failure still exits 1.
-
-**Design.** The initial Python adapter (`integrations/shop_agent.py`) keeps state changes, tool reads and the observed cart proposal easy to control in an offline regression. One adapter has been validated, against the sample app only.
-
-**Timeouts.** The quickstart and the direct `integrations.shop_agent` commands run each application step in a worker thread with a 2-second limit. On a timeout the run is an error and the fake clients refuse late calls, but Python cannot stop the thread. For your own code use `statelens check --adapter` (below), which runs each case in a separate process and terminates it.
-
-Not included: LangChain and LangGraph adapters, a hosted backend and a broader benchmark.
+A guided reading of the report, a follow-up exercise and the timeout rules are in [samples](docs/samples.md#quickstart-in-detail).
 
 ## Evidence
 
