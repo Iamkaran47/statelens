@@ -3,8 +3,11 @@
     python3 -m integrations.tool_agent                        # scripted model, offline
     python3 -m integrations.tool_agent --replay runs/tool-agent   # recorded turns, offline
     python3 -m integrations.tool_agent --verify runs/tool-agent   # recompute verdicts and totals
-    python3 -m integrations.tool_agent --live --model claude-opus-5-6 --trials 3 --split tuning \\
-        --price-in USD --price-out USD --max-usd USD          # real provider calls, costs money
+    python3 -m integrations.tool_agent --live --base-url https://api.groq.com/openai/v1 \\
+        --api-key-env GROQ_API_KEY --model openai/gpt-oss-20b --split tuning \\
+        --price-in USD --price-out USD --max-usd USD          # real provider calls, may cost money
+
+Any server with OpenAI-compatible chat completions and tool calls works.
 
 Logical boundaries, because a tool-calling agent has no fixed search/plan/cart steps:
   search  before the first model turn
@@ -29,7 +32,7 @@ from dataclasses import asdict, dataclass
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from integrations.provider_errors import ProviderFailure, TransientProviderFailure
+from integrations.provider_errors import InvalidGeneration, ProviderFailure, TransientProviderFailure
 from integrations.shop_agent import FakeCache, FakeCatalog, FakeMemory, RecordingCart, _World
 from sample_agent import tool_agent as app
 from statelens.cases import STAGES, Case, identifier, load_case, parse, unique_pairs
@@ -41,7 +44,7 @@ CASES = Path(__file__).resolve().parent / "tool_cases"
 OUT = "runs/tool-agent"
 MAX_RECORDING = 3_000_000
 SCRIPTED_MODEL = "scripted-shopper"
-MODES = ("scripted", "live", "replay")
+PROVIDERS = ("openai-compatible", "anthropic")
 
 
 class DeadlineExceeded(app.AgentError):
@@ -62,7 +65,7 @@ class ReplayMismatch(app.AgentError):
 
 ERRORS = {c.__name__: c for c in (
     app.MissingAction, app.DuplicateAction, app.TruncatedResponse, app.ModelRefusal, app.MalformedResponse,
-    app.TurnLimit, app.ToolLimit, ProviderFailure, TransientProviderFailure, DeadlineExceeded, CallLimit,
+    app.TurnLimit, app.ToolLimit, ProviderFailure, TransientProviderFailure, InvalidGeneration, DeadlineExceeded, CallLimit,
     BudgetExceeded, ReplayMismatch)}
 WORKER_ERRORS = ("WorkerTimeout", "WorkerExit", "WorkerImport", "WorkerOutput")
 
@@ -75,10 +78,12 @@ class Limits:
     max_retries: int = 2  # per turn
     max_output_tokens: int = 8000  # per call
     deadline_s: int = 180  # inside the worker; the parent allows 15 s more, then terminates it
+    max_total_calls: int = 500  # attempts across the whole evaluation
+    call_interval_s: int = 0  # pause before every attempt, for per-minute rate limits
 
     def __post_init__(self):
         for key, value in asdict(self).items():
-            if type(value) is not int or not (0 if key == "max_retries" else 1) <= value <= 100_000:
+            if type(value) is not int or not (0 if key in ("max_retries", "call_interval_s") else 1) <= value <= 100_000:
                 raise ValueError(f"invalid limit {key}")
         if self.deadline_s > 3000:
             raise ValueError("invalid limit deadline_s")
@@ -136,8 +141,8 @@ class Ledger:
                 amounts[row["call"]] = row.get("charged", row.get("reserved"))
         return sum(amounts.values())
 
-    def calls(self, run):
-        return sum("reserved" in r and r["run"] == run for r in self.rows())
+    def calls(self, run=None):
+        return sum("reserved" in r and run in (None, r["run"]) for r in self.rows())
 
 
 @dataclass(frozen=True)
@@ -181,11 +186,16 @@ class Metered:
         return self.limits.deadline_s - (self.clock() - self.start)
 
     def complete(self, request):
+        asked = None
         for retry in range(self.limits.max_retries + 1):
-            if self.attempts >= self.limits.max_provider_calls:
+            if self.attempts >= self.limits.max_provider_calls or \
+                    (self.ledger and self.ledger.calls() >= self.limits.max_total_calls):
                 raise CallLimit()
-            if retry:
-                self.sleep(max(0.0, min(2.0 ** retry, self.remaining())))
+            pause = max(self.limits.call_interval_s, 2.0 ** retry if retry else 0, asked or 0)
+            if pause:
+                if pause >= self.remaining():
+                    raise DeadlineExceeded()
+                self.sleep(pause)
             if self.remaining() <= 0:
                 raise DeadlineExceeded()
             ticket = None
@@ -194,10 +204,13 @@ class Metered:
                 if self.ledger.total() + bound > self.budget.limit:
                     raise BudgetExceeded()
                 ticket = self.ledger.reserve(self.run_id, bound)
+            elif self.ledger:
+                ticket = self.ledger.reserve(self.run_id, 0)  # counts the call; cost is not tracked
             self.attempts += 1
             try:
                 response = self.transport.send(request, max(1.0, self.remaining()))
-            except TransientProviderFailure:
+            except TransientProviderFailure as exc:
+                asked = exc.retry_after
                 self.failed += 1
                 self.unmetered += 1
                 if retry == self.limits.max_retries:
@@ -388,7 +401,7 @@ def run_case(case: Case, variant: str, client, *, mode, model, limits=Limits(), 
         "calls_without_usage": meter.unmetered if live else 0,
         "input_tokens": meter.usage["input_tokens"] if live else None,
         "output_tokens": meter.usage["output_tokens"] if live else None,
-        "cost_micro_usd": meter.cost if live and not meter.unmetered else None,
+        "cost_micro_usd": meter.cost if live and meter.budget and not meter.unmetered else None,
         "models_served": meter.models if live else [],
         # Measured for live runs only, so scripted and replayed files are reproducible. Includes
         # retries and backoff. Excludes worker startup.
@@ -471,6 +484,14 @@ def check_record(record, case) -> list[str]:
     return problems
 
 
+def transport_for(connection):
+    if connection["provider"] == "anthropic":
+        from integrations.providers.anthropic_client import AnthropicTransport
+        return AnthropicTransport()
+    from integrations.providers.openai_compatible import OpenAICompatibleTransport
+    return OpenAICompatibleTransport(connection["base_url"], connection["api_key_env"], connection["token_param"])
+
+
 def execute_job(job):
     """Worker entry point. Runs one spec and returns its record and recording."""
     case, limits = parse(job["case"]), Limits(**job["limits"])
@@ -480,15 +501,14 @@ def execute_job(job):
     elif job["mode"] == "scripted":
         client = recorder = TurnRecorder(Metered(ScriptedShopper(), limits, job["id"]))
     else:
-        from integrations.providers.anthropic_client import AnthropicTransport
-
         class Lazy:  # a missing SDK or credential is recorded as a provider failure on turn 1
             inner = None
 
             def send(self, request, timeout):
-                self.inner = self.inner or AnthropicTransport()
+                self.inner = self.inner or transport_for(job["connection"])
                 return self.inner.send(request, timeout)
-        meter = Metered(Lazy(), limits, job["id"], Budget(**job["budget"]), Ledger(job["ledger"]))
+        meter = Metered(Lazy(), limits, job["id"], Budget(**job["budget"]) if job["budget"] else None,
+                        Ledger(job["ledger"]))
         client = recorder = TurnRecorder(meter)
     record = run_case(case, job["variant"], client, mode=job["mode"], model=job["model"], limits=limits,
                       effort=job["effort"], trial=job["trial"], meter=meter)
@@ -585,7 +605,7 @@ def evaluate_all(jobs, config, out, parallel):
             if turns is not None:
                 write_json(out / "recordings" / f"{job['id']}.json", {
                     "version": 1, "kind": "tool-recording", "source": "captured" if job["mode"] == "live"
-                    else "scripted", "provider": "anthropic" if job["mode"] == "live" else None,
+                    else "scripted", "provider": config["provider"], "endpoint": config["endpoint"],
                     "case": job["case"], **{k: job[k] for k in ("variant", "trial", "model", "effort", "limits")},
                     "turns": turns})
             files.append({"id": job["id"], "file": f"runs/{job['id']}.json", "sha256": digest(record),
@@ -629,19 +649,26 @@ def run_id(case, variant, trial):
 
 
 def build(mode, cases, review, opts, limits, model):
-    budget = None
-    if mode == "live":
+    budget, effort = None, opts.effort
+    if mode != "live":
+        effort = effort or "medium"
+    elif opts.provider == "anthropic":
+        effort = effort or "medium"
+    if mode == "live" and not opts.no_cost_limit:
         budget = {"price_in": str(usd(opts.price_in)), "price_out": str(usd(opts.price_out)),
                   "max_usd": str(usd(opts.max_usd))}
     config = {"mode": mode, "source": "live" if mode == "live" else "scripted",
-              "provider": "anthropic" if mode == "live" else None, "model": model, "effort": opts.effort,
+              "provider": opts.provider if mode == "live" else None,
+              "endpoint": opts.base_url if mode == "live" else None, "model": model, "effort": effort,
               "limits": asdict(limits), "budget_usd": budget, "trials": opts.trials,
               "variants": list(app.VARIANTS), "split": "files" if opts.files else opts.split,
               "expectations": review, "cases": [_case_payload(c) for c in cases]}
     ledger = str((Path(opts.out or OUT) / "ledger.jsonl").resolve())
     # Trial by trial and case by case, so stopping early at a spending limit affects both versions.
     jobs = [{"id": run_id(c, v, t), "case": _case_payload(c), "variant": v, "trial": t, "mode": mode,
-             "model": model, "effort": opts.effort, "limits": asdict(limits), "budget": budget, "ledger": ledger}
+             "model": model, "effort": effort, "limits": asdict(limits), "budget": budget, "ledger": ledger,
+             "connection": {"provider": opts.provider, "base_url": opts.base_url, "api_key_env": opts.api_key_env,
+                            "token_param": opts.token_param} if mode == "live" else None}
             for t in range(1, opts.trials + 1) for c in cases for v in app.VARIANTS]
     return jobs, config
 
@@ -677,24 +704,35 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="integrations.tool_agent")
     parser.add_argument("files", nargs="*", help="v1 case files (default: integrations/tool_cases)")
     which = parser.add_mutually_exclusive_group()
-    which.add_argument("--live", action="store_true", help="call the Anthropic API. Costs money")
+    which.add_argument("--live", action="store_true", help="call a real model. May cost money")
     which.add_argument("--replay", metavar="DIR", help="replay the recordings of an earlier evaluation")
     which.add_argument("--verify", metavar="DIR", help="recompute an evaluation from its run files")
     parser.add_argument("--split", choices=("tuning", "holdout", "all"), default="all")
     parser.add_argument("--trials", type=int, default=1)
     parser.add_argument("--model", help="exact model identifier, required with --live")
-    parser.add_argument("--effort", choices=("low", "medium", "high"), default="medium")
+    parser.add_argument("--provider", choices=PROVIDERS, default=PROVIDERS[0])
+    parser.add_argument("--base-url", help="OpenAI-compatible base URL, for example https://api.groq.com/openai/v1")
+    parser.add_argument("--api-key-env", help="NAME of the environment variable with the key, never the key itself")
+    parser.add_argument("--token-param", choices=("max_completion_tokens", "max_tokens"),
+                        default="max_completion_tokens", help="output limit field the server accepts")
+    parser.add_argument("--effort", choices=("low", "medium", "high"),
+                        help="reasoning effort. Left out of openai-compatible requests unless given")
     parser.add_argument("--price-in", help="USD per million input tokens, from the current price page")
     parser.add_argument("--price-out", help="USD per million output tokens")
     parser.add_argument("--max-usd", help="stop sending when the worst case could exceed this total")
+    parser.add_argument("--no-cost-limit", action="store_true",
+                        help="track no cost, for an endpoint you know is free. Call limits still apply")
     for key, value in asdict(Limits()).items():
         parser.add_argument("--" + key.replace("_", "-"), type=int, default=value)
     parser.add_argument("--out", help=f"output folder (default {OUT}; {OUT}-replay with --replay)")
     opts = parser.parse_args(argv)
-    if opts.live and not all((opts.model, opts.price_in, opts.price_out, opts.max_usd)):
-        parser.error("--live needs --model, --price-in, --price-out and --max-usd")
-    if not opts.live and (opts.model or opts.price_in or opts.price_out or opts.max_usd):
-        parser.error("--model and the price options apply only to --live")
+    prices = (opts.price_in, opts.price_out, opts.max_usd)
+    if opts.live and (not opts.model or (any(prices) if opts.no_cost_limit else not all(prices))):
+        parser.error("--live needs --model and either --price-in, --price-out and --max-usd or --no-cost-limit")
+    if opts.live and (opts.provider == "anthropic") == bool(opts.base_url):
+        parser.error("--base-url is required for openai-compatible and does not apply to anthropic")
+    if not opts.live and (opts.model or any(prices) or opts.no_cost_limit or opts.base_url or opts.api_key_env):
+        parser.error("model, connection and price options apply only to --live")
     try:
         if opts.verify:
             problems = verify(opts.verify)
@@ -708,6 +746,11 @@ def main(argv=None):
         if not 1 <= opts.trials <= 50:
             raise ValueError("trials must be 1 to 50")
         limits = Limits(**{k: getattr(opts, k) for k in asdict(Limits())})
+        if opts.base_url:
+            from integrations.providers.openai_compatible import check_base_url, check_key_name
+            opts.base_url = check_base_url(opts.base_url)
+            if opts.api_key_env:
+                check_key_name(opts.api_key_env)
         review, cases = load_index(opts.split)
         if opts.files:
             review, cases = "not reviewed", [load_case(f) for f in opts.files]
@@ -722,7 +765,9 @@ def main(argv=None):
         # Live runs go one at a time so the spending check always sees every earlier call.
         _, records = evaluate_all(jobs, config, out, 1 if opts.live else 4)
         if opts.live:
-            print(f"Spend upper bound USD {Ledger(out / 'ledger.jsonl').total() / 1_000_000:.4f}")
+            ledger = Ledger(out / "ledger.jsonl")
+            spend = "not tracked" if opts.no_cost_limit else f"at most USD {ledger.total() / 1_000_000:.4f}"
+            print(f"Provider calls {ledger.calls()}. Cost {spend}")
         return 2 if any(r["status"] == "error" for r in records) else 0
     except (OSError, ValueError, KeyError, TypeError, RecursionError) as exc:
         print(f"Input or report error ({type(exc).__name__}): {exc if type(exc) is ValueError else ''}",

@@ -8,3 +8,11 @@ class ProviderFailure(AgentError):
 
 class TransientProviderFailure(ProviderFailure):
     """Worth retrying: connection problem, timeout, rate limit or server error."""
+
+    def __init__(self, retry_after=None):
+        super().__init__()
+        self.retry_after = retry_after  # seconds the server asked for, when it said so
+
+
+class InvalidGeneration(TransientProviderFailure):
+    """The server reports that the model wrote an unusable tool call. Retried, and always counted."""

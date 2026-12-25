@@ -328,7 +328,7 @@ class Evaluation(unittest.TestCase):
 
     def test_worker_failure_is_kept_in_the_denominator(self):
         job = ta.build("scripted", [BY_ID["tool-no-change"]], REVIEW,
-                       ta.argparse.Namespace(effort="medium", trials=1, files=[], split="all", out=None),
+                       ta.argparse.Namespace(effort="medium", provider=None, base_url=None, no_cost_limit=False, trials=1, files=[], split="all", out=None),
                        ta.Limits(), "x")[0][0]
         record, turns = ta.execute({**job, "variant": "missing"})
         self.assertEqual((record["status"], record["error"]["type"], turns), ("error", "WorkerExit", None))
@@ -355,7 +355,14 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(self.command("--live")[0], 2)
         self.assertEqual(self.command("--live", "--model", "m", "--price-in", "1", "--price-out", "1")[0], 2)
         self.assertEqual(self.command("--model", "m")[0], 2)
-        code, text = self.command("--live", "--model", "m", "--price-in", "1", "--price-out", "1", "--max-usd",
+        url = ("--base-url", "http://127.0.0.1:9")
+        self.assertEqual(self.command("--live", "--model", "m", "--no-cost-limit")[0], 2)
+        self.assertEqual(self.command("--live", "--model", "m", *url, "--no-cost-limit", "--max-usd", "1")[0], 2)
+        self.assertEqual(self.command("--live", "--model", "m", *url, "--no-cost-limit", "--provider", "anthropic")[0], 2)
+        code, text = self.command("--live", "--model", "m", *url, "--no-cost-limit", "--api-key-env", "sk-secret-1")
+        self.assertEqual(code, 2)
+        self.assertNotIn("sk-secret-1", text)
+        code, text = self.command("--live", "--model", "m", *url, "--price-in", "1", "--price-out", "1", "--max-usd",
                                   "1", "--out", str(self.out))
         self.assertEqual(code, 2)
         self.assertIn("never overwritten", text)

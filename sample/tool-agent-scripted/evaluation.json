@@ -416,13 +416,16 @@
       }
     ],
     "effort": "medium",
+    "endpoint": null,
     "expectations": "author-reviewed",
     "limits": {
+      "call_interval_s": 0,
       "deadline_s": 180,
       "max_output_tokens": 8000,
       "max_provider_calls": 18,
       "max_retries": 2,
       "max_tool_calls": 30,
+      "max_total_calls": 500,
       "max_turns": 12
     },
     "mode": "scripted",

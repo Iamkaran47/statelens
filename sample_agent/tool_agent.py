@@ -2,7 +2,8 @@
 
 Separate from sample_agent/shop.py, whose fixed search/plan/checkout steps stay as they are.
 Clients are injected. This module opens no connection and knows nothing about test boundaries,
-revisions or verdicts. Requests and content blocks use the Anthropic Messages API shape.
+revisions or verdicts. Requests use one internal shape of content blocks that no provider owns;
+integrations/providers translates it.
 
 `ToolShopAgent` is the original: it sends a cart proposal as soon as the model makes one.
 `GuardedToolShopAgent` is the corrected version. The change is in the application controller, not
@@ -98,7 +99,8 @@ class ToolShopAgent:
                  max_turns=12, max_tool_calls=30, on_tool=lambda *a: None):
         self.memory, self.catalog, self.cache, self.cart = memory, catalog, cache, cart
         self.client = client
-        self.settings = {"model": model, "max_tokens": max_tokens, "output_config": {"effort": effort}}
+        self.settings = {"model": model, "max_tokens": max_tokens,
+                         **({"output_config": {"effort": effort}} if effort else {})}
         self.max_turns, self.max_tool_calls = max_turns, max_tool_calls
         self.on_tool = on_tool  # called with (name, arguments, outcome) after each tool call
         self.messages = [{"role": "user", "content": TASK}]

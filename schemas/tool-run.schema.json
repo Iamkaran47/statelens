@@ -357,7 +357,14 @@
       "type": "string"
     },
     "effort": {
-      "type": "string"
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "error": {
       "anyOf": [
@@ -375,6 +382,7 @@
                 "ToolLimit",
                 "ProviderFailure",
                 "TransientProviderFailure",
+                "InvalidGeneration",
                 "DeadlineExceeded",
                 "CallLimit",
                 "BudgetExceeded",

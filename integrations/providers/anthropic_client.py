@@ -1,4 +1,6 @@
-"""Anthropic Messages API transport for opt-in live runs. Needs `pip install 'statelens-pilot[live]'`.
+"""Optional Anthropic Messages API transport. Needs `pip install 'statelens-pilot[anthropic]'`.
+
+Most servers need only openai_compatible.py. This one exists for the native Anthropic API.
 
 The SDK is imported only when a live client is built. Credentials come from the SDK's own lookup
 (environment or a local sign-in) and are never read, stored or logged here. SDK retries are off

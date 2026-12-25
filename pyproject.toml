@@ -11,8 +11,8 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-# Only for opt-in live runs of integrations.tool_agent. Nothing else imports it.
-live = ["anthropic==2.25.0"]
+# Only for `integrations.tool_agent --live --provider anthropic`. Other providers need no package.
+anthropic = ["anthropic==2.25.0"]
 
 [project.scripts]
 statelens = "statelens.cli:main"
