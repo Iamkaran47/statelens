@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a prompt-only `warned` version, a second case set with path-independent timing, a recorded temperature and source hashes for live runs.
 - The README now explains why the tool exists, how it differs from existing tools and where the evidence is.
 - Added a step-by-step guide for testing your own app. A test follows it literally.
 - Added the held-out live results and recordings. No code change since 0.2.0.

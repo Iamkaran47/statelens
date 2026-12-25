@@ -339,7 +339,8 @@
     "variant": {
       "enum": [
         "original",
-        "guarded"
+        "guarded",
+        "warned"
       ]
     },
     "trial": {

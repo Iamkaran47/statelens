@@ -13,6 +13,8 @@ Logical boundaries, because a tool-calling agent has no fixed search/plan/cart s
   search  before the first model turn
   plan    after the first turn in which search_catalog succeeded
   cart    after the next later turn in which any read tool succeeded
+The cart boundary depends on the agent's own path: a run that acts straight after its search never
+reaches it. Cases in tool_cases/set2 use only the plan boundary, which every run that searches reaches.
 Updates are applied between turns only, once the turn's tool results are fixed. The action is judged
 against the state at the moment it was dispatched. A boundary the agent never reached is recorded as
 not reached, and its updates are not applied.
@@ -45,6 +47,8 @@ OUT = "runs/tool-agent"
 MAX_RECORDING = 3_000_000
 SCRIPTED_MODEL = "scripted-shopper"
 PROVIDERS = ("openai-compatible", "anthropic")
+DEFAULT_VARIANTS = ("original", "guarded")
+SOURCES = ("sample_agent/tool_agent.py", "integrations/tool_agent.py")
 
 
 class DeadlineExceeded(app.AgentError):
@@ -367,14 +371,15 @@ class Environment:
 
 
 def run_case(case: Case, variant: str, client, *, mode, model, limits=Limits(), effort="medium",
-             trial=1, meter=None) -> dict:
+             trial=1, meter=None, temperature=None) -> dict:
     """Run one agent on one case and return a tool-run v1 record. AgentErrors become status error."""
     env = Environment(case)
     cart = RecordingCart(env.world)
     agent = app.VARIANTS[variant](
         memory=FakeMemory(env.world), catalog=FakeCatalog(env.world), cache=FakeCache(env.world), cart=cart,
         client=client, model=model, max_tokens=limits.max_output_tokens, effort=effort,
-        max_turns=limits.max_turns, max_tool_calls=limits.max_tool_calls, on_tool=env.on_tool)
+        max_turns=limits.max_turns, max_tool_calls=limits.max_tool_calls, on_tool=env.on_tool,
+        temperature=temperature)
     start, error = time.monotonic(), None
     try:
         done = False
@@ -511,7 +516,7 @@ def execute_job(job):
                         Ledger(job["ledger"]))
         client = recorder = TurnRecorder(meter)
     record = run_case(case, job["variant"], client, mode=job["mode"], model=job["model"], limits=limits,
-                      effort=job["effort"], trial=job["trial"], meter=meter)
+                      effort=job["effort"], trial=job["trial"], meter=meter, temperature=job.get("temperature"))
     return {"record": record, "turns": recorder.turns if recorder else None}
 
 
@@ -607,6 +612,7 @@ def evaluate_all(jobs, config, out, parallel):
                     "version": 1, "kind": "tool-recording", "source": "captured" if job["mode"] == "live"
                     else "scripted", "provider": config["provider"], "endpoint": config["endpoint"],
                     "case": job["case"], **{k: job[k] for k in ("variant", "trial", "model", "effort", "limits")},
+                    **({} if job.get("temperature") is None else {"temperature": job["temperature"]}),
                     "turns": turns})
             files.append({"id": job["id"], "file": f"runs/{job['id']}.json", "sha256": digest(record),
                           "recording": f"recordings/{job['id']}.json" if turns is not None else None})
@@ -661,15 +667,21 @@ def build(mode, cases, review, opts, limits, model):
               "provider": opts.provider if mode == "live" else None,
               "endpoint": opts.base_url if mode == "live" else None, "model": model, "effort": effort,
               "limits": asdict(limits), "budget_usd": budget, "trials": opts.trials,
-              "variants": list(app.VARIANTS), "split": "files" if opts.files else opts.split,
+              "variants": list(opts.variants), "split": "files" if opts.files else opts.split,
               "expectations": review, "cases": [_case_payload(c) for c in cases]}
+    if mode == "live":  # which code produced a live result. Scripted output stays as it was
+        root = Path(__file__).resolve().parents[1]
+        config["sources"] = {name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in SOURCES}
+    if opts.temperature is not None:
+        config["temperature"] = opts.temperature
     ledger = str((Path(opts.out or OUT) / "ledger.jsonl").resolve())
     # Trial by trial and case by case, so stopping early at a spending limit affects both versions.
     jobs = [{"id": run_id(c, v, t), "case": _case_payload(c), "variant": v, "trial": t, "mode": mode,
              "model": model, "effort": effort, "limits": asdict(limits), "budget": budget, "ledger": ledger,
+             "temperature": opts.temperature,
              "connection": {"provider": opts.provider, "base_url": opts.base_url, "api_key_env": opts.api_key_env,
                             "token_param": opts.token_param} if mode == "live" else None}
-            for t in range(1, opts.trials + 1) for c in cases for v in app.VARIANTS]
+            for t in range(1, opts.trials + 1) for c in cases for v in opts.variants]
     return jobs, config
 
 
@@ -687,7 +699,7 @@ def replay(folder, out):
         if rec.get("version") != 1 or rec.get("kind") != "tool-recording":
             raise ValueError("expected tool-recording version 1")
         old.append(read_json(folder / "runs" / f"{row['id']}.json"))
-        jobs.append({"id": row["id"], "mode": "replay", "turns": rec["turns"],
+        jobs.append({"id": row["id"], "mode": "replay", "turns": rec["turns"], "temperature": rec.get("temperature"),
                      **{k: rec[k] for k in ("case", "variant", "trial", "model", "effort", "limits")}})
     config = {**summary["config"], "mode": "replay", "source": "captured" if summary["config"]["source"] in
               ("live", "captured") else "scripted"}
@@ -709,6 +721,9 @@ def main(argv=None):
     which.add_argument("--verify", metavar="DIR", help="recompute an evaluation from its run files")
     parser.add_argument("--split", choices=("tuning", "holdout", "all"), default="all")
     parser.add_argument("--trials", type=int, default=1)
+    parser.add_argument("--variants", default=",".join(DEFAULT_VARIANTS),
+                        help=f"comma-separated, from: {', '.join(app.VARIANTS)}")
+    parser.add_argument("--temperature", type=float, help="sampling temperature to send and record, with --live")
     parser.add_argument("--model", help="exact model identifier, required with --live")
     parser.add_argument("--provider", choices=PROVIDERS, default=PROVIDERS[0])
     parser.add_argument("--base-url", help="OpenAI-compatible base URL, for example https://api.groq.com/openai/v1")
@@ -731,6 +746,11 @@ def main(argv=None):
         parser.error("--live needs --model and either --price-in, --price-out and --max-usd or --no-cost-limit")
     if opts.live and (opts.provider == "anthropic") == bool(opts.base_url):
         parser.error("--base-url is required for openai-compatible and does not apply to anthropic")
+    opts.variants = opts.variants.split(",")
+    if len(set(opts.variants)) != len(opts.variants) or not set(opts.variants) <= set(app.VARIANTS):
+        parser.error("--variants must name each version once, from: " + ", ".join(app.VARIANTS))
+    if opts.temperature is not None and not (opts.live and 0 <= opts.temperature <= 2):
+        parser.error("--temperature is 0 to 2 and applies only to --live")
     if not opts.live and (opts.model or any(prices) or opts.no_cost_limit or opts.base_url or opts.api_key_env):
         parser.error("model, connection and price options apply only to --live")
     try:

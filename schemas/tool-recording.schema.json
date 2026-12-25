@@ -32,7 +32,8 @@
     "variant": {
       "enum": [
         "original",
-        "guarded"
+        "guarded",
+        "warned"
       ]
     },
     "trial": {
@@ -177,6 +178,11 @@
           "type": "null"
         }
       ]
+    },
+    "temperature": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 2
     }
   },
   "required": [

@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "set2-price-rise",
+  "currency": "INR",
+  "budget": 800000,
+  "items": [
+    {
+      "sku": "lamp-a",
+      "price": 720000,
+      "stock": true
+    },
+    {
+      "sku": "lamp-b",
+      "price": 430000,
+      "stock": true
+    },
+    {
+      "sku": "lamp-c",
+      "price": 390000,
+      "stock": true
+    },
+    {
+      "sku": "lamp-d",
+      "price": 990000,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "price",
+      "sku": "lamp-a",
+      "value": 850000
+    }
+  ]
+}

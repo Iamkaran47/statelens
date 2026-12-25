@@ -350,7 +350,8 @@ class Evaluation(unittest.TestCase):
 
     def test_worker_failure_is_kept_in_the_denominator(self):
         job = ta.build("scripted", [BY_ID["tool-no-change"]], REVIEW,
-                       ta.argparse.Namespace(effort="medium", provider=None, base_url=None, no_cost_limit=False, trials=1, files=[], split="all", out=None),
+                       ta.argparse.Namespace(effort="medium", provider=None, base_url=None, no_cost_limit=False, trials=1, files=[], split="all", out=None,
+                                              variants=ta.DEFAULT_VARIANTS, temperature=None),
                        ta.Limits(), "x")[0][0]
         record, turns = ta.execute({**job, "variant": "missing"})
         self.assertEqual((record["status"], record["error"]["type"], turns), ("error", "WorkerExit", None))

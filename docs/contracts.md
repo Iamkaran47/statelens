@@ -124,6 +124,8 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 
 **Providers.** Requests and responses are recorded in one internal shape. `integrations/providers/openai_compatible.py` maps it to chat completions and back, so recordings do not depend on a provider. Reasoning text returned by the server is stored in the recording and sent back unchanged. Tool arguments that are not a JSON object are kept as text, rejected as `INVALID_ARGUMENTS` and returned to the model. When the server itself reports an unusable tool call, the attempt is `InvalidGeneration`: it is retried within the limits and counted in `failed_provider_calls`. A server's `retry-after` is honoured when it fits the deadline.
 
+**Versions and options.** `--variants original,warned,guarded` chooses the versions; the default stays `original,guarded`, so earlier outputs are unchanged. `warned` is the original with one added prompt sentence. `--temperature` is sent and stored in the configuration and each recording only when given. A live evaluation also stores SHA-256 hashes of `sample_agent/tool_agent.py` and `integrations/tool_agent.py` under `sources`.
+
 **Unknown values.** Null means unknown or not measured. Token counts and cost are null outside live runs. Cost is also null when any call lacks usage; the ledger then keeps that call's reserved upper bound. Time is measured only in live runs, includes retries and backoff, and excludes process startup.
 
 **Exit codes.** 0 when every run has a verdict, including failing ones. 1 when a replay or `--verify` does not match. 2 for an input error or any execution error.

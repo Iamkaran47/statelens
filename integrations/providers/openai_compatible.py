@@ -80,6 +80,8 @@ def to_wire(request, token_param="max_completion_tokens") -> dict:
     effort = request.get("output_config", {}).get("effort")
     if effort:
         body["reasoning_effort"] = effort
+    if "temperature" in request:
+        body["temperature"] = request["temperature"]
     return body
 
 

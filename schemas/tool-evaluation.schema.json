@@ -134,7 +134,8 @@
           "items": {
             "enum": [
               "original",
-              "guarded"
+              "guarded",
+              "warned"
             ]
           }
         },
@@ -162,6 +163,18 @@
               "type": "null"
             }
           ]
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "sources": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
         }
       },
       "required": [
@@ -423,6 +436,208 @@
           "additionalProperties": false
         },
         "guarded": {
+          "type": "object",
+          "properties": {
+            "scheduled": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pass": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "fail": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "error": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "violations": {
+              "type": "object"
+            },
+            "errors": {
+              "type": "object"
+            },
+            "cancellation_violations": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "changes_delivered": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tool_calls": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "observed_reads": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "repeated_reads": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "invalid_tool_calls": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "held_proposals": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "model_turns": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "provider_calls": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "failed_provider_calls": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cost_micro_usd": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wall_ms_median": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "wall_ms_max": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "scheduled",
+            "pass",
+            "fail",
+            "error",
+            "violations",
+            "errors",
+            "cancellation_violations",
+            "changes_delivered",
+            "tool_calls",
+            "observed_reads",
+            "repeated_reads",
+            "invalid_tool_calls",
+            "held_proposals",
+            "model_turns",
+            "provider_calls",
+            "failed_provider_calls",
+            "input_tokens",
+            "output_tokens",
+            "cost_micro_usd",
+            "wall_ms_median",
+            "wall_ms_max"
+          ],
+          "additionalProperties": false
+        },
+        "warned": {
           "type": "object",
           "properties": {
             "scheduled": {

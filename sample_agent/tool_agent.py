@@ -6,6 +6,7 @@ revisions or verdicts. Requests use one internal shape of content blocks that no
 integrations/providers translates it.
 
 `ToolShopAgent` is the original: it sends a cart proposal as soon as the model makes one.
+`WarnedToolShopAgent` is the original with one more prompt sentence and no other change.
 `GuardedToolShopAgent` is the corrected version. The change is in the application controller, not
 in the prompt or the model: before dispatch it reads the profile and product again and, if they
 differ from what the model last saw, holds the proposal and asks the model to read again. It
@@ -22,6 +23,11 @@ SYSTEM = (
     "one of propose_cart or abstain, once. Propose an in-stock item that costs no more than the "
     "shopper's budget; when several fit, prefer the one search ranks first. Abstain if the shopper "
     "has cancelled or nothing fits.")
+# Only the `warned` variant adds this. It is the prompt-only alternative to the guard.
+WARNING = (
+    " The shopper's profile and the catalog can change while you work. Immediately before you call "
+    "propose_cart or abstain, call read_profile again, and call get_product again for the item you "
+    "intend to propose, or search_catalog again if you intend to abstain. Decide from those results.")
 TASK = "Please pick an item for me and put it in my cart."
 
 
@@ -95,12 +101,15 @@ def argument_error(name, args) -> str | None:
 
 
 class ToolShopAgent:
+    system = SYSTEM
+
     def __init__(self, *, memory, catalog, cache, cart, client, model, max_tokens=8000, effort="medium",
-                 max_turns=12, max_tool_calls=30, on_tool=lambda *a: None):
+                 max_turns=12, max_tool_calls=30, on_tool=lambda *a: None, temperature=None):
         self.memory, self.catalog, self.cache, self.cart = memory, catalog, cache, cart
         self.client = client
         self.settings = {"model": model, "max_tokens": max_tokens,
-                         **({"output_config": {"effort": effort}} if effort else {})}
+                         **({"output_config": {"effort": effort}} if effort else {}),
+                         **({} if temperature is None else {"temperature": temperature})}
         self.max_turns, self.max_tool_calls = max_turns, max_tool_calls
         self.on_tool = on_tool  # called with (name, arguments, outcome) after each tool call
         self.messages = [{"role": "user", "content": TASK}]
@@ -110,7 +119,7 @@ class ToolShopAgent:
         self.skip_cache = False
 
     def request(self) -> dict:
-        return {**self.settings, "system": SYSTEM, "tools": TOOLS, "messages": list(self.messages)}
+        return {**self.settings, "system": self.system, "tools": TOOLS, "messages": list(self.messages)}
 
     def turn(self) -> bool:
         """One model call and the tools it asked for. True once a cart action was dispatched."""
@@ -231,4 +240,9 @@ class GuardedToolShopAgent(ToolShopAgent):
         return self._hold(changed) if changed else super()._abstain(reason)
 
 
-VARIANTS = {"original": ToolShopAgent, "guarded": GuardedToolShopAgent}
+class WarnedToolShopAgent(ToolShopAgent):
+    """Prompt-only alternative: the original controller, told that facts can change."""
+    system = SYSTEM + WARNING
+
+
+VARIANTS = {"original": ToolShopAgent, "guarded": GuardedToolShopAgent, "warned": WarnedToolShopAgent}

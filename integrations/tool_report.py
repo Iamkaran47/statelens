@@ -90,8 +90,8 @@ def pick(records):
     table = {}
     for r in records:
         table.setdefault((r["case"], r["trial"]), {})[r["variant"]] = r
-    both = [p for p in table.values() if len(p) == 2]
-    return next((p for p in both if p["original"]["status"] == "fail"), both[0])
+    both = [p for p in table.values() if "original" in p and "guarded" in p] or list(table.values())
+    return next((p for p in both if p.get("original", {}).get("status") == "fail"), both[0])
 
 
 def money_usd(micros):
@@ -102,7 +102,8 @@ def render(summary, records):
     config = summary["config"]
     cases = {c["id"]: c for c in config["cases"]}
     pair = pick(records)
-    first = pair["original"]
+    shown = [v for v in config["variants"] if v in pair]
+    first = pair[shown[0]]
     label = MODE_TEXT[(config["mode"], config["source"])]
     out = ['<!doctype html><html lang="en"><head><meta charset="utf-8">'
            '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -114,13 +115,13 @@ def render(summary, records):
            f'<section><h2>1 · What changed and what the agent did</h2><p class="big">'
            f'{escape(changes(cases[first["case"]]))}</p><p>Case <code>{escape(first["case"])}</code>, trial '
            f'{first["trial"]}. Starting budget {money(first["initial"]["budget"])}.</p><div class="grid">',
-           card(pair["original"]), card(pair["guarded"]),
+           *(card(pair[v]) for v in shown),
            '</div><small>This is the first scheduled pair whose original run failed, or the first pair when none '
            'failed. All runs are listed below.</small></section>',
            '<section><h2>2 · Events in order</h2><p><span class="tag captured">CAPTURED</span> reads were logged by '
            'the simulated services, not reported by the agent. v0 is the starting state; each change adds one. A '
            'read is stale when it returned an older version than its source had.</p>']
-    for name in ("original", "guarded"):
+    for name in shown:
         out.append(f'<details open><summary><b>{escape(name)}</b> · {escape(verdict(pair[name]))}</summary>'
                    f'{timeline(pair[name])}</details>')
     out.append('</section><section><h2>3 · All scheduled runs</h2><div class="scroll"><table><tr><th>Version</th>'

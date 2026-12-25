@@ -73,6 +73,18 @@ Found by an independent review on 25 December 2026. They limit what the live res
 7. A retried malformed model call is counted but its content is not stored.
 8. The guard's own reads appear in the observation log next to the model's.
 
+### Second experiment: plan written before the run
+
+Written and committed before any live call on these cases, to address weaknesses 2, 3, 5 and 6.
+
+- **Cases:** the 8 files in `integrations/tool_cases/set2`. They use a different catalog (four lamps). Every update is at the plan boundary, right after the first successful search, which every run that searches reaches. Two are controls.
+- **Versions:** `original`; `warned`, which is the original plus one prompt sentence saying facts can change and to read again before acting; and `guarded`.
+- **Run:** `openai/gpt-oss-20b` on Groq, 3 trials, temperature 1 sent and recorded. 72 runs.
+- **Primary result:** passes out of all 24 scheduled runs per version, errors included. Delivery of every change is expected in 24 of 24; any shortfall is reported, not filtered out.
+- **Secondary:** provider calls, tokens and held actions per version.
+- **What it can show:** whether a prompt sentence alone does as well as the guard, and what each costs. The guard still passes by design (weakness 1), so its score is a check, not a finding.
+- **Not fixed here:** one author, one model, 8 cases, correlated trials.
+
 The 12 tool-agent cases are in `integrations/tool_cases/`, split into 6 for tuning and 6 held out. The scripted run uses all 12, and their author wrote both the cases and the guard, so the held-out half is only held out for later live tuning. Expected outcomes in `index.json` are author-reviewed; no independent reviewer has checked them. Repeated trials of one case are correlated. The suggested first live run is `--split tuning --trials 3`, 36 runs.
 
 ## Alpha benchmark design

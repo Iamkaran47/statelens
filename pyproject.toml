@@ -26,4 +26,4 @@ include-package-data = false
 [tool.setuptools.package-data]
 examples = ["*.json"]
 sample_agent = ["incidents/*.json", "incidents/*.md"]
-integrations = ["cases/*.json", "tool_cases/*.json", "recordings/*.json"]
+integrations = ["cases/*.json", "tool_cases/*.json", "tool_cases/set2/*.json", "recordings/*.json"]
