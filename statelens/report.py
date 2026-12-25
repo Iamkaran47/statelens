@@ -100,7 +100,7 @@ adapter reports using. An older snapshot alone cannot establish why a decision f
                 chunks.append(f'<br><small>Proposed {escape(label(d["sku"]))} · budget {rev(d["budget_rev"])}'
                               f' · catalog {rev(d["catalog_rev"])}</small>')
             chunks.append('</article>')
-        if r.get("version") == 2:
+        if r.get("version", 1) >= 2:
             chunks.append(render_evidence(r))
         chunks.append('</details>')
     return "\n".join(chunks) + "</body></html>\n"
