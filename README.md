@@ -4,6 +4,8 @@
 
 StateLens tests whether a shopping agent still makes a valid decision when the budget, price, stock or order changes while it is working. It is a developer prototype: a local Python test runner with fixtures, reports and one live-model evaluation.
 
+**[See the demo reports](https://iamkaran47.github.io/statelens/)** in a browser. They are saved results; nothing runs there.
+
 ## Why this exists
 
 An agent reads facts, plans, then acts. In between, the facts can change: the shopper lowers the budget, a price rises, an item sells out, the order is cancelled. If the agent acts on what it read earlier, it adds the wrong item to the cart, and nothing crashes. The running example: an item at ₹4,500 is chosen under a ₹5,000 budget, the budget drops to ₹3,000, and the agent still proposes that item.
