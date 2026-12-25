@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "id": "bags-budget-cut",
+  "currency": "INR",
+  "budget": 1600000,
+  "items": [
+    {
+      "sku": "bag-65l",
+      "price": 1599900,
+      "stock": true
+    },
+    {
+      "sku": "bag-40l",
+      "price": 899900,
+      "stock": true
+    },
+    {
+      "sku": "bag-28l",
+      "price": 549900,
+      "stock": true
+    },
+    {
+      "sku": "bag-day",
+      "price": 329900,
+      "stock": false
+    },
+    {
+      "sku": "bag-sling",
+      "price": 149900,
+      "stock": true
+    },
+    {
+      "sku": "bag-kids",
+      "price": 129900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 900000
+    }
+  ]
+}

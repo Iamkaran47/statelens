@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "id": "shoes-control-still-fits",
+  "currency": "INR",
+  "budget": 950000,
+  "items": [
+    {
+      "sku": "shoe-trail",
+      "price": 949900,
+      "stock": true
+    },
+    {
+      "sku": "shoe-road",
+      "price": 729900,
+      "stock": true
+    },
+    {
+      "sku": "shoe-court",
+      "price": 799900,
+      "stock": false
+    },
+    {
+      "sku": "shoe-walk",
+      "price": 459900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 949900
+    }
+  ]
+}

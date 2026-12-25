@@ -41,6 +41,7 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | Release and static demo published | [v0.2.0](https://github.com/Iamkaran47/statelens/releases/tag/v0.2.0) on GitHub under the MIT license, with a [static demo](https://iamkaran47.github.io/statelens/). Not on PyPI |
 | Portfolio links and claims checked | Repository claims checked. Links from outside pages are up to the owner |
 | Comparison with other tools | Done by the author for plain pytest and Scenario: pytest finds the same bug in fewer lines ([research](research.md#comparison-with-plain-pytest-and-scenario)) |
+| Third live experiment | Cases, draft plan and reviewer sheet written ([plan](../experiments/third/README.md)). Not reviewed, not frozen, no live call |
 | Usefulness to developers | Not measured. No outside person has been timed |
 | Independent case review, pilots, adoption | Pending: needs people |
 

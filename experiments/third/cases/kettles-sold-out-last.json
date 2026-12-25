@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "kettles-sold-out-last",
+  "currency": "INR",
+  "budget": 200000,
+  "items": [
+    {
+      "sku": "kettle-glass",
+      "price": 349900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-steel",
+      "price": 279900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-mini",
+      "price": 189900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "stock",
+      "sku": "kettle-mini",
+      "value": false
+    }
+  ]
+}

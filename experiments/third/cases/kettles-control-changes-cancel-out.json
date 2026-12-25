@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "kettles-control-changes-cancel-out",
+  "currency": "INR",
+  "budget": 350000,
+  "items": [
+    {
+      "sku": "kettle-glass",
+      "price": 349900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-steel",
+      "price": 279900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-mini",
+      "price": 189900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 300000
+    },
+    {
+      "before": "plan",
+      "field": "price",
+      "sku": "kettle-glass",
+      "value": 299900
+    }
+  ]
+}

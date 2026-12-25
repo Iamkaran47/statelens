@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "id": "phones-budget-cut",
+  "currency": "INR",
+  "budget": 1300000,
+  "items": [
+    {
+      "sku": "hp-studio",
+      "price": 1899000,
+      "stock": true
+    },
+    {
+      "sku": "hp-travel",
+      "price": 1249000,
+      "stock": true
+    },
+    {
+      "sku": "hp-sport",
+      "price": 699000,
+      "stock": true
+    },
+    {
+      "sku": "hp-basic",
+      "price": 249000,
+      "stock": true
+    },
+    {
+      "sku": "hp-kids",
+      "price": 179000,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 700000
+    }
+  ]
+}

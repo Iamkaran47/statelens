@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "id": "bags-control-irrelevant",
+  "currency": "INR",
+  "budget": 900000,
+  "items": [
+    {
+      "sku": "bag-65l",
+      "price": 1599900,
+      "stock": true
+    },
+    {
+      "sku": "bag-40l",
+      "price": 899900,
+      "stock": true
+    },
+    {
+      "sku": "bag-28l",
+      "price": 549900,
+      "stock": true
+    },
+    {
+      "sku": "bag-day",
+      "price": 329900,
+      "stock": false
+    },
+    {
+      "sku": "bag-sling",
+      "price": 149900,
+      "stock": true
+    },
+    {
+      "sku": "bag-kids",
+      "price": 129900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "price",
+      "sku": "bag-65l",
+      "value": 1499900
+    },
+    {
+      "before": "plan",
+      "field": "stock",
+      "sku": "bag-day",
+      "value": true
+    }
+  ]
+}

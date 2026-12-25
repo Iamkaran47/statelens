@@ -73,6 +73,10 @@ Found by an independent review on 25 December 2026. They limit what the live res
 7. A retried malformed model call is counted but its content is not stored.
 8. The guard's own reads appear in the observation log next to the model's.
 
+### Third experiment: draft only
+
+24 new cases, an analysis plan and a sheet for an independent reviewer are in [`experiments/third`](../experiments/third/README.md). Nothing has been run with a live model.
+
 ### Why any valid item passes
 
 The prompt asks for the best-ranked item, but a run passes with any in-stock item within budget. The question here is whether the agent acted on outdated facts. A lower-ranked valid item is a matter of preference, and failing it would mix two different faults in one score. In the saved live runs the choice makes no difference: every passing proposal was also the best-ranked valid item, and a test keeps that true.

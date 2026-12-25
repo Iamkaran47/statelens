@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "kettles-price-rise",
+  "currency": "INR",
+  "budget": 350000,
+  "items": [
+    {
+      "sku": "kettle-glass",
+      "price": 349900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-steel",
+      "price": 279900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-mini",
+      "price": 189900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "price",
+      "sku": "kettle-glass",
+      "value": 369900
+    }
+  ]
+}

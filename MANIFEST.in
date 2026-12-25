@@ -1,6 +1,7 @@
 include README.md AGENTS.md CHANGELOG.md
 graft comparison
 graft docs
+graft experiments
 graft examples
 graft integrations
 graft pilot

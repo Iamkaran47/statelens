@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "kettles-budget-cut",
+  "currency": "INR",
+  "budget": 300000,
+  "items": [
+    {
+      "sku": "kettle-glass",
+      "price": 349900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-steel",
+      "price": 279900,
+      "stock": true
+    },
+    {
+      "sku": "kettle-mini",
+      "price": 189900,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 190000
+    }
+  ]
+}

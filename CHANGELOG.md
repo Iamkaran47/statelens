@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Drafted a third live experiment: 24 cases from four catalogs, an analysis plan and a sheet for an independent reviewer. No live call has been made.
 - `export` (`--kind env` or `tools`), controlled reruns and case minimization now work with the new kinds of adapter.
 - The guides install a fixed commit instead of `main`.
 - Added a comparison with plain pytest and Scenario on the same agent and bug, and pass counts by whole case for the second live experiment.

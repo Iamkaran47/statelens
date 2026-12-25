@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "id": "phones-two-changes",
+  "currency": "INR",
+  "budget": 2000000,
+  "items": [
+    {
+      "sku": "hp-studio",
+      "price": 1899000,
+      "stock": true
+    },
+    {
+      "sku": "hp-travel",
+      "price": 1249000,
+      "stock": true
+    },
+    {
+      "sku": "hp-sport",
+      "price": 699000,
+      "stock": true
+    },
+    {
+      "sku": "hp-basic",
+      "price": 249000,
+      "stock": true
+    },
+    {
+      "sku": "hp-kids",
+      "price": 179000,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "stock",
+      "sku": "hp-studio",
+      "value": false
+    },
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 800000
+    }
+  ]
+}
