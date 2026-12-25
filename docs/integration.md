@@ -1,4 +1,6 @@
-# First application integration · P03–P06
+# Adapter design notes · P03–P06
+
+**New here?** Start with the step-by-step guide, [Test your own shopping agent](integrate-your-app.md). This page explains the design behind it.
 
 **Implemented sample.** `integrations/shop_agent.py` follows this guide for the sample assistant in `sample_agent/shop.py`. Tests: `tests/test_shop_agent.py` (P03), `tests/test_evidence.py` (P05) and `tests/test_shop_regression.py` (P06). Executed: the sample assistant's real search, plan and checkout code. Scripted: the fixtures and all four test doubles. Replayed: planner choices under `--replay`, from a recording written by a scripted stand-in. No model provider is called. A pilot team's application has not been integrated. `--demo` is the v0.1 quickstart for this sample (see README).
 
@@ -70,7 +72,7 @@ class PilotAdapter:
 
 **Frozen responses.** Implemented as `statelens.replay` and used by `--replay` in the sample integration. Replay captured, sanitized requests only when the normalized request, including tool results and message history, matches. Refuse a missing fixture. Reusing the old answer for a changed prompt can force the very failure being tested.
 
-**Live runs.** Implemented for the tool-calling sample in `integrations/tool_agent.py`, behind `--live`; not yet run against a provider. Keep the model optional. Use an approved synthetic dataset, spending limit and timeouts. Record exact model identifiers, settings, provider errors and trial IDs. Always simulate side effects. Run the same set multiple times. Report the fraction of trials passing, not a cherry-picked transcript.
+**Live runs.** Implemented for the tool-calling sample in `integrations/tool_agent.py`, behind `--live`; run with one model through one provider ([results](evaluation.md#three-separate-suites)). Keep the model optional. Use an approved synthetic dataset, spending limit and timeouts. Record exact model identifiers, settings, provider errors and trial IDs. Always simulate side effects. Run the same set multiple times. Report the fraction of trials passing, not a cherry-picked transcript.
 
 **Scenario generation.** Optionally propose mutations with a model. Give it a synthetic case and one allowed change type. Request JSON only. Run the v1 parser. Require human review of business semantics before adding a case to CI. Model output cannot load code or define arbitrary assertions.
 

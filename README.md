@@ -2,6 +2,8 @@
 
 Test whether an agent proposes an eligible cart item after its inputs change. A local Python application can supply its decision logic via three synchronous callbacks. This folder includes a working test runner, deterministic fixtures, a sample report and a plan for testing adoption.
 
+**Testing your own app?** Follow [Test your own shopping agent](docs/integrate-your-app.md). It covers installation, a copyable adapter, writing cases and CI.
+
 Use Python 3.11+ from this directory. The source checkout runs offline without installing packages. No account, LLM key, Docker or database is needed. A sample report is available in [sample/report.html](sample/report.html); the quickstart report is in [sample/quickstart/report.html](sample/quickstart/report.html).
 
 ## v0.1 quickstart: reproduce one agent failure and its fix
@@ -88,14 +90,14 @@ Expect exit 0. The fresh strategy picks B at ₹2,500. `runs/adapter/` contains 
 ## Test an application
 
 ```bash
-statelens check examples/budget-cut.json --adapter your_package.adapter:YourAdapter --timeout 30
+statelens check cases/budget-cut.json --adapter your_package.adapter:YourAdapter --timeout 30
 ```
 
-This is the recommended path for your own adapter. Without installing, use `python3 -m statelens`. `YourAdapter` is built with no arguments, so read any configuration inside it. Each case runs in its own process. When the deadline passes, startup included, the process and its process group are terminated and the run is recorded as `WorkerTimeout` with unknown evidence. The parent recomputes the verdict from the reported decisions. Exit codes are 0 pass, 1 business failure, 2 error.
+This is the recommended path for your own adapter; the [step-by-step guide](docs/integrate-your-app.md) builds the adapter and the case file. Without installing, use `python3 -m statelens`. `YourAdapter` is built with no arguments, so read any configuration inside it. Each case runs in its own process. When the deadline passes, startup included, the process and its process group are terminated and the run is recorded as `WorkerTimeout` with unknown evidence. The parent recomputes the verdict from the reported decisions. Exit codes are 0 pass, 1 business failure, 2 error.
 
 This needs a POSIX system and is tested on Linux only. It limits time. It is **not a sandbox**: adapter code can still use your files and network, and a descendant that starts its own session is not stopped.
 
-Create a trusted Python adapter with `step(stage, state)`. See [integration](docs/integration.md) before exposing any live client. You can use this pattern in your own tests.
+Create a trusted Python adapter with `step(stage, state)`. See [adapter design](docs/integration.md) before exposing any live client. You can use this pattern in your own tests.
 
 ```python
 from statelens import load_case, run

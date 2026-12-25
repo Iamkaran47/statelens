@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Added a step-by-step guide for testing your own app. A test follows it literally.
 - Added the held-out live results and recordings. No code change since 0.2.0.
 
 ## 0.2.0 (25 December 2026)
