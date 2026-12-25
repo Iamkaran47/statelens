@@ -8,7 +8,7 @@ This guide connects an existing Python app to StateLens. You will reproduce a st
 |---|---|
 | Python shopping flow you can call as search, then plan, then cart | Yes |
 | You can swap its profile, catalog and cart clients for fakes | Yes, and this is required |
-| LLM agent that runs start to finish in one call | Not directly. You must be able to pause it at the three steps. `integrations/tool_agent.py` handles free tool calling, but only for the bundled sample agent |
+| Tool-calling agent that runs start to finish in one call, such as a LangGraph agent | Yes, with [the tool-agent guide](test-your-tool-agent.md) instead of this one |
 | Agent outside shopping, such as travel or support | No. The rules cover budget, price, stock and cancellation only |
 
 You need Python 3.11 or newer and Linux. Other POSIX systems are untested, and Windows is not supported for testing your own adapter.

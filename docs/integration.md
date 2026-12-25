@@ -70,7 +70,7 @@ class PilotAdapter:
 
 ## 3. Add model or framework coverage carefully
 
-**Plain Python first.** For an existing graph, create a fresh thread and checkpoint store per run. Use test clients at the retrieval node, planning node and cart tool. For a multi-agent framework, capture the worker's evidence separately from what the coordinator received. Document the graph version, models and tool schemas. Framework connectors are planned.
+**Plain Python first.** For an existing graph, create a fresh thread and checkpoint store per run. Use test clients at the retrieval node, planning node and cart tool. For a multi-agent framework, capture the worker's evidence separately from what the coordinator received. Document the graph version, models and tool schemas. For an agent that runs its own loop, use the [tool-agent guide](test-your-tool-agent.md), which has tested framework recipes.
 
 **Frozen responses.** Implemented as `statelens.replay` and used by `--replay` in the sample integration. Replay captured, sanitized requests only when the normalized request, including tool results and message history, matches. Refuse a missing fixture. Reusing the old answer for a changed prompt can force the very failure being tested.
 

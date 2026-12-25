@@ -23,6 +23,9 @@ class EnvBlind:
     def step(self, stage):
         if stage == "cart":
             self.env.cart.add("A")
+def tool_agent(tools):
+    tools.search_catalog(500000)
+    tools.propose_cart("A")
 class Hang:
     def step(self, stage, state):
         time.sleep(600)
@@ -60,7 +63,7 @@ def inspect(wheel, sdist):
     assert not [n for n in names if n.startswith(("tests/", "docs/", "runs/"))], "wheel has extra files"
     with tarfile.open(sdist) as tar:
         inside = {n.split("/", 1)[1] for n in tar.getnames() if "/" in n}
-    for rel in ("tests/test_runner.py", "docs/contracts.md", "schemas/results.v4.schema.json",
+    for rel in ("tests/test_runner.py", "docs/contracts.md", "schemas/results.v5.schema.json",
                 "sample/quickstart/results.json", "README.md"):
         assert rel in inside, f"sdist lacks {rel}"
     assert not [n for n in inside if n.startswith(("runs/", "private/", ".env"))], "sdist has private files"
@@ -76,6 +79,7 @@ def installed(tmp, artifact, label):
     assert str(ROOT) not in where and where.count(str(home)) == 2, where
     site = Path(where.split()[0]).parents[1]
     case = site / "integrations/cases/stale-plan.json"
+    lamp = site / "integrations/tool_cases/set2/budget-cut.json"
     shop = "integrations.shop_agent:"
     (work / "local_adapter.py").write_text(ADAPTERS)
     sh([python, "-m", "integrations.shop_agent", "--demo"], work)
@@ -85,6 +89,7 @@ def installed(tmp, artifact, label):
         sh([*command, "check", case, "--adapter", shop + "FixedShopAgentAdapter", "--out", "pass"], work)
         sh([*command, "check", case, "--adapter", shop + "ShopAgentAdapter", "--out", "fail"], work, want=1)
         sh([*command, "check", case, "--env-adapter", "local_adapter:EnvBlind", "--out", "env"], work, want=1)
+        sh([*command, "check", lamp, "--tool-agent", "local_adapter:tool_agent", "--out", "tools"], work, want=1)
         sh([*command, "check", case, "--adapter", "local_adapter:Hang", "--timeout", "1", "--out", "slow"], work, want=2)
         [run] = json.loads((work / "slow/results.json").read_text())["runs"]
         assert run["error"] == {"stage": "worker", "type": "WorkerTimeout"}, run["error"]

@@ -22,7 +22,8 @@ Then open `runs/quickstart/report.html` in a browser. It shows the budget droppi
 |---|---|
 | See reports without running anything | [Demo reports](https://iamkaran47.github.io/statelens/) (saved results; nothing runs there) |
 | Understand what that command did | [Quickstart](#quickstart-reproduce-one-failure-and-its-fix) |
-| Test your own shopping agent | [Step-by-step guide](docs/integrate-your-app.md) |
+| Test your own app with search, plan and cart steps | [Step-by-step guide](docs/integrate-your-app.md) |
+| Test your own tool-calling agent, for example one built with LangGraph | [Tool-agent guide](docs/test-your-tool-agent.md) |
 | Know how far to trust the results | [Evidence](#evidence) |
 | Look up a term, a file or a result | [Glossary](#glossary), [Documentation](#documentation), [Status](#status) |
 
@@ -31,7 +32,7 @@ Then open `runs/quickstart/report.html` in a browser. It shows the budget droppi
 - **Some commands fail on purpose.** Exit code 1 means the agent under test made a wrong decision, which is what a failing example is meant to show. Exit code 2 means something broke. One command differs: `python3 -m integrations.tool_agent` measures an agent, so it exits 0 even when runs fail. Add `--fail-on-fail` to make it exit 1, for example in CI.
 - **Amounts are whole paise.** `500000` means ₹5,000.
 - **From a clone, use `python3 -m statelens`.** The shorter `statelens` command exists only after `pip install`.
-- **The scope is narrow.** Shopping decisions only, in rupees, one item per task, driven as search, then plan, then cart. Your app must be Python and let you swap its profile, catalog and cart clients for fakes. There are no LangChain or LangGraph adapters, and testing your own code needs Linux, not Windows.
+- **The scope is narrow.** Shopping decisions only, in rupees, one item per task. Your app must be Python and let you swap its profile, catalog and cart clients for fakes. The LangChain and OpenAI Agents SDK recipes have run with scripted models only, and testing your own code needs Linux, not Windows.
 
 ## Quickstart: reproduce one failure and its fix
 
@@ -149,7 +150,7 @@ result = run_isolated(load_case("cases/budget-cut.json"), "your_package.adapter:
 assert result["status"] == "pass", result
 ```
 
-The older `--adapter` option, where you write the fakes yourself, still works; see [adapter design](docs/integration.md).
+For an agent that runs its own tool-calling loop, use `--tool-agent` and [its guide](docs/test-your-tool-agent.md). The older `--adapter` option, where you write the fakes yourself, still works; see [adapter design](docs/integration.md).
 
 Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in examples are included in the sample adapter regression. Use sanitized inputs. The module runner and the optional `statelens` console entry point use the same commands. For development, `python3 -m pip install -e .` inside a virtual environment installs the library and entry point. Packaging may require access to build dependencies.
 
@@ -166,6 +167,7 @@ Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in 
 | File | Read it for |
 |---|---|
 | [integrate-your-app.md](docs/integrate-your-app.md) | Testing your own app, step by step. Start here if you want to use the tool |
+| [test-your-tool-agent.md](docs/test-your-tool-agent.md) | Testing an agent whose model chooses its own tool calls, with framework recipes |
 | [evaluation.md](docs/evaluation.md) | Every experiment, its numbers and its weaknesses |
 | [contracts.md](docs/contracts.md) | Exact file formats, commands and exit codes. Reference, not a tutorial |
 | [samples.md](docs/samples.md) | The bundled samples, the reference strategies and live runs, with commands |
@@ -188,7 +190,7 @@ Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in 
 | Reference strategies | Four fixed strategies that test the checker itself: `reuse`, `plan`, `budget`, `fresh`. The `--policy` option selects one; some documents call them reference strategies |
 | `original`, `warned`, `guarded` | Versions of the tool-calling sample: unchanged; with one prompt sentence about changing facts; with a code check before acting |
 | Captured, claimed, unknown | A read logged by the fake service (StateLens's own with `--env-adapter`, yours with `--adapter`); what the agent says about itself; nothing was recorded |
-| Results v1 to v4 | Output formats. v1 holds the verdict, v2 adds captured reads, v3 adds runs whose worker process failed, v4 is for adapters that use StateLens's own fake services |
+| Results v1 to v5 | Output formats. v1 holds the verdict, v2 adds captured reads, v3 adds runs whose worker process failed, v4 is for adapters that use StateLens's own fake services, v5 is for tool-calling agents that run their own loop |
 | Stage | One of the three points where facts can change: before `search`, `plan` or `cart` |
 | Paise | Amounts are whole paise; 100 paise is ₹1 |
 

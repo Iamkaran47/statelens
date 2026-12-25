@@ -26,6 +26,7 @@ from .cases import Case, identifier, parse
 from .env import run_env
 from .evidence import Read
 from .runner import Decision, run
+from .tools import check_case, playback, run_tools
 
 DEFAULT_TIMEOUT = 30.0
 MAX_TIMEOUT = 3600.0
@@ -125,6 +126,8 @@ def _case_from(data: dict) -> Case:
 
 def _run_payload(payload):
     case, factory = _case_from(payload["case"]), _worker.load(payload["factory"])
+    if payload["tools"]:
+        return run_tools(case, factory, payload["name"])
     if payload["env"]:
         return run_env(case, factory, payload["name"])
     return run(case, factory, payload["name"],
@@ -177,11 +180,12 @@ class _EnvPlayback:
         self._fail_at(stage)
 
 
-def _recompute(data, case, name, observe, env=False):
+def _recompute(data, case, name, observe, env=False, tools=False):
     """Rebuild the result from the worker's decisions and reads with this process's rules.
     Return None unless it matches what the worker claimed in every field."""
     try:
-        result = run_env(case, lambda e: _EnvPlayback(e, data), name) if env else \
+        result = run_tools(case, playback(data), name) if tools else \
+            run_env(case, lambda e: _EnvPlayback(e, data), name) if env else \
             run(case, lambda: _Playback(data), name, observe=observe)
         same = json.dumps(result, sort_keys=True) == json.dumps(data, sort_keys=True)
     except Exception:  # the data is untrusted: any surprise means it is unusable
@@ -199,21 +203,26 @@ def worker_failure(case: Case, name: str, kind: str) -> dict:
 
 
 def run_isolated(case: Case, factory: str, name="custom", *, timeout=DEFAULT_TIMEOUT,
-                 observe=True, env=False) -> dict:
+                 observe=True, env=False, tools=False) -> dict:
     """Like `run`, but in a worker process that is gone when this returns.
 
     `factory` is an importable `package.module:name` that builds a fresh adapter with no arguments.
     With env=True it is an adapter for `run_env` instead, built with an Environment.
-    A completed run gives the same result as `run` (v1/v2) or `run_env` (v4). A worker that times out, dies or returns
-    something unusable gives a v3 error result with unknown evidence, never a business verdict.
+    With tools=True it is an agent for `run_tools`, called with a ToolBox.
+    A completed run gives the same result as `run` (v1/v2), `run_env` (v4) or `run_tools` (v5). A
+    worker that times out, dies or returns something unusable gives a v3 error result with unknown evidence, never a business verdict.
     """
     check_target(factory)
     identifier(name)
+    if env and tools:
+        raise ValueError("choose env or tools, not both")
+    if tools:
+        check_case(case)
     payload = {"case": _case_payload(case), "factory": factory, "name": name, "observe": bool(observe),
-               "env": bool(env)}
+               "env": bool(env), "tools": bool(tools)}
     failure, data = run_worker(RUN_TARGET, payload, timeout=timeout)
     if failure is None:
-        result = _recompute(data, case, name, bool(observe), bool(env))
+        result = _recompute(data, case, name, bool(observe), bool(env), bool(tools))
         if result is not None:
             return result
         failure = "WorkerOutput"

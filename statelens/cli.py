@@ -21,6 +21,8 @@ def main(args=None):
                          "Each case runs in its own process (POSIX)")
     subject.add_argument("--env-adapter", help="recommended: your adapter, package.module:name, built with sources "
                          "that StateLens owns and logs. Its step receives no facts")
+    subject.add_argument("--tool-agent", help="a tool-calling agent that runs its own loop, package.module:function, "
+                         "called with the StateLens tools")
     check.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
                        help="seconds per case with an adapter, including startup (default %(default)g)")
     check.add_argument("--name", default="custom", help="label for your adapter in reports")
@@ -48,7 +50,7 @@ def main(args=None):
         return 0
     compare = opts.action == "demo"
     try:
-        adapter = None if compare else opts.env_adapter or opts.adapter
+        adapter = None if compare else opts.env_adapter or opts.tool_agent or opts.adapter
         if adapter:
             check_target(adapter)
             check_timeout(opts.timeout)
@@ -60,7 +62,7 @@ def main(args=None):
         results = []
         for policy in POLICIES if compare else [opts.name if adapter else opts.policy]:
             group = [run_isolated(c, adapter, policy, timeout=opts.timeout,
-                                  env=bool(opts.env_adapter)) if adapter else
+                                  env=bool(opts.env_adapter), tools=bool(opts.tool_agent)) if adapter else
                      run(c, lambda: Reference(policy), policy) for c in cases]
             results.extend(group)
             passed = sum(r["status"] == "pass" for r in group)

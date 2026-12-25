@@ -20,6 +20,7 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | G · Report | `integrations/tool_report.py` | Chromium at 1100 and 390 px, keyboard | No page overflow, no network request, sections toggle by keyboard | One-minute reading target not tested with a person |
 | H · Release | README, docs, changelog, CI workflow | All workflow commands except runner setup, run locally. Tests also on Python 3.11 | Pass | The first remote run failed: an ignore rule had hidden 24 sample files. Fixed, then all three jobs passed |
 | Adapter without facts | `statelens/env.py`, results v4 schema | `tests/test_env.py`, `tests/test_guide.py` | The sample app gives the same verdict through both kinds of adapter on all 18 cases (12, then 18 pass). Cart misuse is an error even when the app hides it. A forged verdict is rejected | Same process, so deliberate cheating is possible. `export` and controlled reruns do not support it yet |
+| Your own tool-calling agent | `statelens/tools.py`, results v5 schema | `tests/test_tools.py`, `tests/test_guide.py`, `tests/test_frameworks.py` | On the 8 lamp cases the bundled agent gets the same verdicts through this contract as through its own harness. LangChain and OpenAI Agents SDK recipes ran | Frameworks ran with scripted models only. No outside team's agent has been tested |
 
 ## Release status
 

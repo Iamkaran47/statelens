@@ -25,7 +25,16 @@ def describe(update):
 
 def chosen(r):
     """SKU the run ended with, None for a stop. Only for runs with a verdict."""
-    return r["action"]["sku"] if r.get("version") == 4 else r["timeline"][-1]["decision"]["sku"]
+    return r["action"]["sku"] if r.get("version", 1) >= 4 else r["timeline"][-1]["decision"]["sku"]
+
+
+def render_calls(r):
+    out = ['<p><b>Tool calls</b> in order</p><table><tr><th>Stage</th><th>Tool</th><th>Arguments</th><th>Outcome</th></tr>']
+    for c in r["calls"]:
+        args = "not usable" if c["arguments"] is None else ", ".join(f"{k}={v}" for k, v in c["arguments"].items())
+        out.append(f'<tr><td>{escape(c["stage"])}</td><td>{escape(c["tool"])}</td><td>{escape(args)}</td>'
+                   f'<td>{escape(c["outcome"])}</td></tr>')
+    return "".join(out) + "</table>"
 
 
 LOGGED_BY = {"harness": "logged by StateLens", "observed": "logged by the adapter's own test doubles",
@@ -109,6 +118,8 @@ adapter reports using. An older snapshot alone cannot establish why a decision f
                 chunks.append(f'<br><small>Proposed {escape(label(d["sku"]))} · budget {rev(d["budget_rev"])}'
                               f' · catalog {rev(d["catalog_rev"])}</small>')
             chunks.append('</article>')
+        if "calls" in r:
+            chunks.append(render_calls(r))
         if r.get("version", 1) >= 2:
             chunks.append(render_evidence(r))
         chunks.append('</details>')

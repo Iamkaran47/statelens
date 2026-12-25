@@ -6,7 +6,7 @@ Run from the extracted root. Python 3.11+ is the target. The default path is sta
 
 1. Use synthetic, anonymous IDs for users, products, stores and proposals. No personal data, raw prompts, private catalog dumps, account tokens or employer logs. Keep all real purchase, payment, email and queue clients disconnected. A local adapter can still initiate network calls. Disable outbound connectivity in the test environment and use fake credentials for fake clients only.
 2. Create a new output directory per run. Both report formats contain raw fixture prices and SKUs. Adapter exception types are recorded. Input errors may include paths or invalid values. Treat local logs and reports as private. Ignore `runs/` and `private/` in version control. Review any artifact before sharing.
-3. For external code use a disposable isolated environment with resource limits, no host credentials and a process deadline. `check --adapter` and `check --env-adapter` enforce a wall-clock deadline and process cleanup. They supply no sandbox, CPU or memory limit, or blocking of external effects.
+3. For external code use a disposable isolated environment with resource limits, no host credentials and a process deadline. `check` with `--adapter`, `--env-adapter` or `--tool-agent` enforces a wall-clock deadline and process cleanup. It supplies no sandbox, CPU or memory limit, or blocking of external effects.
 4. Keep synthetic fixtures in the repo. Agree on a deletion date before accepting pilot artifacts and delete source, reports, caches and CI copies together. The pilot scorecard should contain no names or identifying traces.
 
 ## Live model runs

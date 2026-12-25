@@ -6,8 +6,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]
-INSTALLED = {"integrate-your-app.md", "operations.md"}  # these pages install the package first
-OWN_FILES = ("runs/", "cases/", "myshop", "tests/test_my", "dist/", ".venv")  # created by the reader
+INSTALLED = {"integrate-your-app.md", "test-your-tool-agent.md", "operations.md"}  # these pages install the package first
+OWN_FILES = ("runs/", "cases/", "myshop", "mybot", "tests/test_my", "dist/", ".venv")  # created by the reader
 
 
 def anchors(text):

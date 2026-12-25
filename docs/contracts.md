@@ -34,6 +34,7 @@ Repeated equal values still increment revisions in v1. No event deduplication is
 - `step(stage, state) -> Decision` receives the immutable snapshot after that stage's updates. `state.items` is a tuple of items with sku, price and stock. `state.budget`, `state.cancelled` and `state.revision` describe the current source. Application code should see only what it requests through fake clients. The runner cannot enforce this: an adapter that chooses from `state` itself passes without exercising the application.
 - `Decision(sku, budget_rev=None, catalog_rev=None)`. None for the SKU is an explicit stop. Unknown evidence stays None. Numeric evidence is a snapshot number between zero and the current revision. The reference policies report which snapshot supplied each value. These fields are adapter assertions. They are not independently verified telemetry.
 - `run_env(case, factory, name="custom")` runs an adapter whose sources belong to StateLens and returns [results v4](#results-v4-sources-owned-by-statelens). `run_isolated(..., env=True)` does the same in a separate process. Prefer these for a new integration.
+- `run_tools(case, agent, name="custom")` runs a tool-calling agent that owns its loop and returns [results v5](#results-v5-tool-calling-agents). `run_isolated(..., tools=True)` does the same in a separate process.
 - `statelens.report.save([result], folder)` writes `report.html` and `results.json`. A results file wraps a list of run dictionaries under `runs` with envelope version 1.
 
 ## Interpretation
@@ -82,7 +83,7 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 
 ## Results v3: isolated worker failures
 
-`run_isolated` and `check --adapter` return the same v1 or v2 result as `run` (v4 for `run_env` adapters) when the worker completes. When it gives no usable result, the run has `"version": 3`, `status` `error`, `error.stage` `worker`, an empty timeline, null observations and unknown evidence. An envelope containing such a run has version 3. Shape: [results v3 schema](../schemas/results.v3.schema.json). The v1 and v2 schemas are unchanged.
+`run_isolated` and `check --adapter` return the same v1 or v2 result as `run` (v4 for `run_env` adapters, v5 for `run_tools` agents) when the worker completes. When it gives no usable result, the run has `"version": 3`, `status` `error`, `error.stage` `worker`, an empty timeline, null observations and unknown evidence. An envelope containing such a run has version 3. Shape: [results v3 schema](../schemas/results.v3.schema.json). The v1 and v2 schemas are unchanged.
 
 | `error.type` | Meaning |
 |---|---|
@@ -125,6 +126,39 @@ A run has `"version": 4` and differs from v2 as follows. Shape: [results v4 sche
 These stay errors when the application catches the exception. A worker that gives no usable result is still reported as v3.
 
 **What this does not prevent.** Adapter code runs in the same process as the sources and can reach their private state on purpose. An application that gets facts from a client that was never replaced leaves no read. `export` and the controlled reruns below accept only the older adapters.
+
+## Results v5: tool-calling agents
+
+`run_tools(case, agent)` calls `agent(tools)` once. The agent runs its own loop, may be async, and its return value is ignored. The command is `check --tool-agent package.module:function`, with the usual `check` exit codes. This is separate from [the bundled sample's evaluation](#tool-agent-evaluation), whose formats and turn-based timing are unchanged.
+
+| `tools` member | Behaviour |
+|---|---|
+| `read_profile()`, `search_catalog(max_price_paise)`, `get_product(sku)` | Logged reads, answered as JSON-compatible dictionaries |
+| `propose_cart(sku)`, `abstain()` | The one final action |
+| `functions` | Those five as Python functions |
+| `schemas`, `call(name, arguments)` | The same as JSON Schema and by name |
+
+**Timing.** `search` updates apply before the agent starts. `plan` updates apply when the first successful `search_catalog` call has its answer, so that answer still shows the old facts and every later read shows the new ones. Model turns play no part: with parallel calls in one turn, the call executed after the search sees the change. A case with `cart` updates is refused with an input error.
+
+A run has `"version": 5` and differs from v4 as follows. Shape: [results v5 schema](../schemas/results.v5.schema.json).
+
+- **`calls`** lists every tool call: `stage`, `tool` (`unknown` for a name that does not exist), `arguments` (null when unusable), `outcome` and `read`, an index into `observations`.
+- **`timeline`** has a `search` row and, once a search has succeeded, a `plan` row. The action is judged against the facts when it was made.
+
+| `outcome` | Meaning |
+|---|---|
+| `OK`, `NOT_FOUND` | Answered. `NOT_FOUND` is a well-formed SKU that does not exist |
+| `INVALID_ARGUMENTS`, `UNKNOWN_TOOL` | Answered with an error the model can act on |
+| `AFTER_ACTION` | A read after the final action. Refused and not logged as a read |
+| `SECOND_ACTION` | Another `propose_cart` or `abstain` |
+
+| `error.type` | Meaning |
+|---|---|
+| `MissingCartCall`, `MultipleCartCalls` | No final action, or more than one |
+| `ChangeNotDelivered` | The agent acted before the case's changes could apply. No verdict, because nothing was tested |
+| `TooManyCalls` | More than 1,000 tool calls |
+
+The parent process checks an isolated run by repeating its calls against its own tools.
 
 ## Diagnosis v1: controlled reruns
 

@@ -35,7 +35,7 @@ Exit codes: 0 when both expected outcomes are reproduced; 1 when any outcome dif
 
 **Timeouts.** The quickstart and the direct `integrations.shop_agent` commands run each application step in a worker thread with a 2-second limit. On a timeout the run is an error and the fake clients refuse late calls, but Python cannot stop the thread. For your own code use `python3 -m statelens check --adapter`, which runs each case in a separate process and terminates it.
 
-Not included: LangChain and LangGraph adapters, a hosted backend and a broader benchmark.
+Not included: a hosted backend and a broader benchmark.
 
 ## Reference strategies
 
