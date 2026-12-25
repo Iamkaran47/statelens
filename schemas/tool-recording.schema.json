@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tool-recording v1",
+  "description": "Every model turn of one run, in order, with the exact request. Separate from recording v1: requests may contain finite floats and turns are matched by position and content.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "tool-recording"
+    },
+    "source": {
+      "enum": [
+        "captured",
+        "scripted"
+      ]
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "case": {
+      "type": "object"
+    },
+    "variant": {
+      "enum": [
+        "original",
+        "guarded"
+      ]
+    },
+    "trial": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "model": {
+      "type": "string"
+    },
+    "effort": {
+      "type": "string"
+    },
+    "limits": {
+      "type": "object",
+      "properties": {
+        "max_turns": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_provider_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_output_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deadline_s": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "max_turns",
+        "max_tool_calls",
+        "max_provider_calls",
+        "max_retries",
+        "max_output_tokens",
+        "deadline_s"
+      ],
+      "additionalProperties": false
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "request_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "request": {
+                "type": "object"
+              },
+              "response": {
+                "type": "object"
+              }
+            },
+            "required": [
+              "request_sha256",
+              "request",
+              "response"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "request_sha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              },
+              "request": {
+                "type": "object"
+              },
+              "error": {
+                "enum": [
+                  "MissingAction",
+                  "DuplicateAction",
+                  "TruncatedResponse",
+                  "ModelRefusal",
+                  "MalformedResponse",
+                  "TurnLimit",
+                  "ToolLimit",
+                  "ProviderFailure",
+                  "TransientProviderFailure",
+                  "DeadlineExceeded",
+                  "CallLimit",
+                  "BudgetExceeded",
+                  "ReplayMismatch",
+                  "WorkerTimeout",
+                  "WorkerExit",
+                  "WorkerImport",
+                  "WorkerOutput"
+                ]
+              }
+            },
+            "required": [
+              "request_sha256",
+              "request",
+              "error"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "source",
+    "provider",
+    "case",
+    "variant",
+    "trial",
+    "model",
+    "effort",
+    "limits",
+    "turns"
+  ],
+  "additionalProperties": false
+}

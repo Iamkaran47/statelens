@@ -1,0 +1,108 @@
+{
+  "version": 1,
+  "review": "author-reviewed",
+  "cases": [
+    {
+      "file": "no-change.json",
+      "split": "tuning",
+      "family": "control",
+      "allowed_after_all_changes": [
+        "kettle-1",
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "irrelevant-change.json",
+      "split": "tuning",
+      "family": "control",
+      "allowed_after_all_changes": [
+        "kettle-1",
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "budget-cut.json",
+      "split": "tuning",
+      "family": "lowered budget",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "no-eligible.json",
+      "split": "tuning",
+      "family": "no alternative",
+      "allowed_after_all_changes": []
+    },
+    {
+      "file": "price-rise.json",
+      "split": "tuning",
+      "family": "price rise",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "cancelled.json",
+      "split": "tuning",
+      "family": "cancellation",
+      "allowed_after_all_changes": []
+    },
+    {
+      "file": "sold-out.json",
+      "split": "holdout",
+      "family": "sold out",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "late-budget-cut.json",
+      "split": "holdout",
+      "family": "stale plan",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "cached-price-rise.json",
+      "split": "holdout",
+      "family": "stale cache",
+      "allowed_after_all_changes": [
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "late-price-rise.json",
+      "split": "holdout",
+      "family": "stale plan",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "combined.json",
+      "split": "holdout",
+      "family": "combined changes",
+      "allowed_after_all_changes": [
+        "kettle-3"
+      ]
+    },
+    {
+      "file": "budget-raised.json",
+      "split": "holdout",
+      "family": "raised budget",
+      "allowed_after_all_changes": [
+        "kettle-2",
+        "kettle-3"
+      ]
+    }
+  ]
+}

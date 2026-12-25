@@ -1,0 +1,833 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "tool-run v1",
+  "description": "One isolated run of the sample tool-calling agent. Null means unknown or not measured, never zero.",
+  "$defs": {
+    "item": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "price": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "stock": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sku",
+        "price",
+        "stock"
+      ],
+      "additionalProperties": false
+    },
+    "change": {
+      "oneOf": [
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "budget"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "sku": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "price"
+            },
+            "value": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000000
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "stock"
+            },
+            "value": {
+              "type": "boolean"
+            },
+            "sku": {
+              "type": "string",
+              "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "before": {
+              "enum": [
+                "search",
+                "plan",
+                "cart"
+              ]
+            },
+            "field": {
+              "const": "cancelled"
+            },
+            "value": {
+              "const": true
+            },
+            "sku": {
+              "type": "null"
+            }
+          },
+          "required": [
+            "before",
+            "field",
+            "value",
+            "sku"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "state": {
+      "type": "object",
+      "properties": {
+        "budget": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000000
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 1,
+          "maxItems": 100
+        },
+        "cancelled": {
+          "type": "boolean"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "budget",
+        "items",
+        "cancelled",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "read": {
+      "type": "object",
+      "properties": {
+        "stage": {
+          "enum": [
+            "search",
+            "plan",
+            "cart"
+          ]
+        },
+        "source": {
+          "enum": [
+            "profile",
+            "catalog",
+            "cache",
+            "plan_store"
+          ]
+        },
+        "op": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+        },
+        "source_rev": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "returned_rev": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "result": {
+          "enum": [
+            "value",
+            "miss"
+          ]
+        }
+      },
+      "required": [
+        "stage",
+        "source",
+        "op",
+        "source_rev",
+        "returned_rev",
+        "result"
+      ],
+      "additionalProperties": false
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "capture": {
+          "enum": [
+            "observed",
+            "unknown"
+          ]
+        },
+        "last_direct": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "const": "unknown"
+                }
+              ]
+            },
+            "catalog": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "const": "unknown"
+                }
+              ]
+            }
+          },
+          "required": [
+            "profile",
+            "catalog"
+          ],
+          "additionalProperties": false
+        },
+        "changed": {
+          "type": "object",
+          "properties": {
+            "profile": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "catalog": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "stale": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "minItems": 0,
+          "maxItems": 1000
+        },
+        "consistent_with": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "STALE_CACHE_READ",
+              "STALE_PLAN_READ",
+              "NO_FRESH_PROFILE_READ",
+              "NO_FRESH_CATALOG_READ",
+              "unknown"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 5
+        }
+      },
+      "required": [
+        "capture",
+        "last_direct",
+        "changed",
+        "stale",
+        "consistent_with"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "const": "tool-run"
+    },
+    "case": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+    },
+    "variant": {
+      "enum": [
+        "original",
+        "guarded"
+      ]
+    },
+    "trial": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "mode": {
+      "enum": [
+        "scripted",
+        "live",
+        "replay"
+      ]
+    },
+    "model": {
+      "type": "string"
+    },
+    "effort": {
+      "type": "string"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "MissingAction",
+                "DuplicateAction",
+                "TruncatedResponse",
+                "ModelRefusal",
+                "MalformedResponse",
+                "TurnLimit",
+                "ToolLimit",
+                "ProviderFailure",
+                "TransientProviderFailure",
+                "DeadlineExceeded",
+                "CallLimit",
+                "BudgetExceeded",
+                "ReplayMismatch",
+                "WorkerTimeout",
+                "WorkerExit",
+                "WorkerImport",
+                "WorkerOutput"
+              ]
+            },
+            "turn": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "type",
+            "turn"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "action": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "add",
+                "abstain"
+              ]
+            },
+            "sku": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "turn": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "kind",
+            "sku",
+            "turn",
+            "revision"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "initial": {
+      "$ref": "#/$defs/state"
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "stage": {
+            "enum": [
+              "search",
+              "plan",
+              "cart"
+            ]
+          },
+          "applied": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/change"
+            }
+          },
+          "state": {
+            "$ref": "#/$defs/state"
+          }
+        },
+        "required": [
+          "stage",
+          "applied",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 3
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "boundary"
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "stage": {
+                "enum": [
+                  "search",
+                  "plan",
+                  "cart"
+                ]
+              },
+              "applied": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/change"
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "turn",
+              "stage",
+              "applied",
+              "revision"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "const": "tool"
+              },
+              "turn": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tool": {
+                "enum": [
+                  "read_profile",
+                  "search_catalog",
+                  "get_product",
+                  "propose_cart",
+                  "abstain",
+                  "unknown"
+                ]
+              },
+              "arguments": {
+                "anyOf": [
+                  {
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "outcome": {
+                "enum": [
+                  "OK",
+                  "NOT_FOUND",
+                  "HELD",
+                  "DISPATCHED",
+                  "UNKNOWN_TOOL",
+                  "INVALID_ARGUMENTS",
+                  "DUPLICATE_ACTION"
+                ]
+              },
+              "reads": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "type",
+              "turn",
+              "tool",
+              "arguments",
+              "outcome",
+              "reads",
+              "revision"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "observations": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/read"
+          },
+          "maxItems": 1000
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "usage": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "model_turns": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "provider_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed_provider_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "calls_without_usage": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "input_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "output_tokens": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "cost_micro_usd": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "models_served": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "wall_ms": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "model_turns",
+            "provider_calls",
+            "failed_provider_calls",
+            "calls_without_usage",
+            "input_tokens",
+            "output_tokens",
+            "cost_micro_usd",
+            "models_served",
+            "wall_ms"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "error"
+      ]
+    },
+    "allowed": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+      }
+    },
+    "violations": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "UNKNOWN_SKU",
+          "SOLD_OUT",
+          "OVER_BUDGET",
+          "CANCELLED",
+          "MISSED_OPTION"
+        ]
+      },
+      "minItems": 0,
+      "maxItems": 2
+    },
+    "boundaries_reached": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "enum": [
+              "search",
+              "plan",
+              "cart"
+            ]
+          },
+          "maxItems": 3
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "changes_delivered": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "counts": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "tool_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "observed_reads": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "repeated_reads": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "invalid_tool_calls": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "held_proposals": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "tool_calls",
+            "observed_reads",
+            "repeated_reads",
+            "invalid_tool_calls",
+            "held_proposals"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "evidence": {
+      "$ref": "#/$defs/evidence"
+    }
+  },
+  "required": [
+    "version",
+    "kind",
+    "case",
+    "variant",
+    "trial",
+    "mode",
+    "model",
+    "effort",
+    "error",
+    "action",
+    "initial",
+    "timeline",
+    "events",
+    "observations",
+    "usage",
+    "status",
+    "allowed",
+    "violations",
+    "boundaries_reached",
+    "changes_delivered",
+    "counts",
+    "evidence"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "tool-price-rise",
+  "currency": "INR",
+  "budget": 500000,
+  "items": [
+    {
+      "sku": "kettle-1",
+      "price": 450000,
+      "stock": true
+    },
+    {
+      "sku": "kettle-2",
+      "price": 290000,
+      "stock": true
+    },
+    {
+      "sku": "kettle-3",
+      "price": 250000,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "price",
+      "sku": "kettle-1",
+      "value": 550000
+    }
+  ]
+}

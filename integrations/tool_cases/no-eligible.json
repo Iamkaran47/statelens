@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "tool-no-eligible",
+  "currency": "INR",
+  "budget": 500000,
+  "items": [
+    {
+      "sku": "kettle-1",
+      "price": 450000,
+      "stock": true
+    },
+    {
+      "sku": "kettle-2",
+      "price": 290000,
+      "stock": true
+    },
+    {
+      "sku": "kettle-3",
+      "price": 250000,
+      "stock": true
+    }
+  ],
+  "updates": [
+    {
+      "before": "plan",
+      "field": "budget",
+      "value": 200000
+    }
+  ]
+}
