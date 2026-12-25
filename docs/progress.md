@@ -1,6 +1,6 @@
 # Completion progress
 
-Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`. Everything below was run locally on Linux with Python 3.12 unless stated. Remote CI also runs on every push.
+Work on the completion plan of 25 December 2026, starting from the initial commit. Everything below was run locally on Linux with Python 3.12 unless stated. The first GitHub repository was deleted on 25 December 2026, so its CI runs, release page and demo are no longer online.
 
 ## Audit
 
@@ -35,8 +35,8 @@ Work on the completion plan of 25 December 2026, starting from commit `a34c8fc`.
 | Live evaluation with model, cases, trials, usage and errors | Held-out: 36 of 36 runs, original 9 of 18, guarded 18 of 18. Tuning is partial: 12 of the 36 planned runs, plus 6 after the fix |
 | Reports and documentation match the implementation | Completed |
 | Local checks recorded | Completed |
-| Remote CI recorded | Completed: [run 51776721465](https://github.com/Iamkaran47/statelens/actions/runs/51776721465) on `24e7eb1`, Python 3.11 and 3.12 plus the provider job |
-| Release and static demo published | v0.2.0 on GitHub under the MIT license, with a [static demo](https://iamkaran47.github.io/statelens/). Not on PyPI |
+| Remote CI recorded | Passed on Python 3.11 and 3.12 plus the provider job in the deleted repository. Needs a new run after the next push |
+| Release and static demo published | v0.2.0 was published under the MIT license and then taken down with the repository. Not on PyPI |
 | Portfolio links and claims checked | Repository claims checked. Links from outside pages are up to the owner |
 | Independent case review, pilots, adoption | Pending: needs people |
 
