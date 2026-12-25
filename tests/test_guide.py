@@ -1,4 +1,5 @@
 """Follow docs/integrate-your-app.md literally in an empty folder."""
+import json
 import os
 import re
 import shlex
@@ -33,10 +34,12 @@ class Guide(unittest.TestCase):
                 if code:
                     self.assertEqual(done.stdout, expected)
             self.assertTrue((Path(tmp) / "runs/before/report.html").is_file())
+            [before] = json.loads((Path(tmp) / "runs/before/results.json").read_text(encoding="utf8"))["runs"]
+            self.assertEqual(before["evidence"]["capture"], "harness")
+            self.assertEqual({r["stage"] for r in before["observations"]}, {"search"})  # as the guide says
 
     def test_listed_updates_are_valid(self):
         from statelens import parse
-        import json
         updates = [json.loads(u) for u in re.findall(r"^\|[^|]+\| `(\{.*?\})` \|$", GUIDE, re.M)]
         self.assertEqual({u["field"] for u in updates}, {"budget", "price", "stock", "cancelled"})
         parse({**json.loads(FILES["cases/no-change.json"]), "updates": updates})

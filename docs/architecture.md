@@ -30,6 +30,7 @@ The loop advances exactly three times in search, plan, cart order. Updates happe
 | `statelens/rerun.py` | Controlled reruns, update minimization, diagnosis output | Changing diagnosis semantics |
 | `statelens/replay.py` | Recording format, normalized request matching, recorder | Changing replay semantics |
 | `statelens/export.py` | Proposed regression test as a diff, input validation | Changing the exported template |
+| `statelens/env.py` | Fake services and cart owned by StateLens, the read log, runs of adapters that receive no facts | Changing what an application can read, or the one-cart-call rule |
 | `statelens/isolation.py`, `statelens/_worker.py` | One worker process per run, deadline, cleanup, recomputing worker results | Changing process handling |
 | `examples/adapter.py` | Independent example callable | Prototyping a new application integration |
 | `sample_agent/` | Sample shop assistant (shipped and corrected) and reviewed incidents | Changing the sample application |

@@ -17,6 +17,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 ADAPTERS = '''import time
+class EnvBlind:
+    def __init__(self, env):
+        self.env = env
+    def step(self, stage):
+        if stage == "cart":
+            self.env.cart.add("A")
 class Hang:
     def step(self, stage, state):
         time.sleep(600)
@@ -54,7 +60,7 @@ def inspect(wheel, sdist):
     assert not [n for n in names if n.startswith(("tests/", "docs/", "runs/"))], "wheel has extra files"
     with tarfile.open(sdist) as tar:
         inside = {n.split("/", 1)[1] for n in tar.getnames() if "/" in n}
-    for rel in ("tests/test_runner.py", "docs/contracts.md", "schemas/results.v3.schema.json",
+    for rel in ("tests/test_runner.py", "docs/contracts.md", "schemas/results.v4.schema.json",
                 "sample/quickstart/results.json", "README.md"):
         assert rel in inside, f"sdist lacks {rel}"
     assert not [n for n in inside if n.startswith(("runs/", "private/", ".env"))], "sdist has private files"
@@ -78,6 +84,7 @@ def installed(tmp, artifact, label):
     for command in ([python, "-m", "statelens"], [tool]):
         sh([*command, "check", case, "--adapter", shop + "FixedShopAgentAdapter", "--out", "pass"], work)
         sh([*command, "check", case, "--adapter", shop + "ShopAgentAdapter", "--out", "fail"], work, want=1)
+        sh([*command, "check", case, "--env-adapter", "local_adapter:EnvBlind", "--out", "env"], work, want=1)
         sh([*command, "check", case, "--adapter", "local_adapter:Hang", "--timeout", "1", "--out", "slow"], work, want=2)
         [run] = json.loads((work / "slow/results.json").read_text())["runs"]
         assert run["error"] == {"stage": "worker", "type": "WorkerTimeout"}, run["error"]

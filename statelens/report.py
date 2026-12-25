@@ -23,10 +23,19 @@ def describe(update):
     return f"{update.get('sku') or 'User'} · {field} → {value}"
 
 
+def chosen(r):
+    """SKU the run ended with, None for a stop. Only for runs with a verdict."""
+    return r["action"]["sku"] if r.get("version") == 4 else r["timeline"][-1]["decision"]["sku"]
+
+
+LOGGED_BY = {"harness": "logged by StateLens", "observed": "logged by the adapter's own test doubles",
+             "unknown": "unknown"}
+
+
 def render_evidence(r):
     ev = r["evidence"]
     last = " · ".join(f"{k} {rev(v) if v != 'unknown' else 'unknown'}" for k, v in ev["last_direct"].items())
-    out = [f'<p><b>Observed reads</b> · capture {escape(ev["capture"])} · latest direct read: {escape(last)}</p>']
+    out = [f'<p><b>Observed reads</b> · {escape(LOGGED_BY[ev["capture"]])} · latest direct read: {escape(last)}</p>']
     if r["observations"]:
         out.append('<table><tr><th>Stage</th><th>Source</th><th>Operation</th><th>Source</th><th>Returned</th></tr>')
         for i, o in enumerate(r["observations"]):
@@ -81,7 +90,7 @@ adapter reports using. An older snapshot alone cannot establish why a decision f
             chunks.append(f'<p>Stopped during {escape(r["error"]["stage"])}. There is no business verdict.</p>')
         else:
             allowed = ", ".join(map(label, r["allowed"])) or "Stop"
-            choice = label(r["timeline"][-1]["decision"]["sku"])
+            choice = label(chosen(r))
             chunks.append(f'<p><b>Proposed</b> {escape(choice)} &nbsp; / &nbsp; <b>Allowed</b> {escape(allowed)}</p>')
         initial = r["initial"]
         baseline = " · ".join(p["sku"] + " " + money(p["price"]) + (" in stock" if p["stock"] else " sold out")

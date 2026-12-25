@@ -11,15 +11,17 @@ This guide connects an existing Python app to StateLens. You will reproduce a st
 | LLM agent that runs start to finish in one call | Not directly. You must be able to pause it at the three steps. `integrations/tool_agent.py` handles free tool calling, but only for the bundled sample agent |
 | Agent outside shopping, such as travel or support | No. The rules cover budget, price, stock and cancellation only |
 
-You need Python 3.11 or newer and Linux. Other POSIX systems are untested, and Windows is not supported for `--adapter`.
+You need Python 3.11 or newer and Linux. Other POSIX systems are untested, and Windows is not supported for testing your own adapter.
 
 ## 1. Install
 
 Run this in your project's virtual environment:
 
 ```bash
-pip install "git+https://github.com/Iamkaran47/statelens.git@v0.2.0"
+pip install "git+https://github.com/Iamkaran47/statelens.git"
 ```
+
+This installs the current `main`. The adapter below needs it: release 0.2.0 does not have `--env-adapter`.
 
 It has no other dependencies and needs no account or key.
 
@@ -59,71 +61,66 @@ class FixedShopAgent(ShopAgent):
 
 ## 3. Write the adapter
 
-The adapter replaces your real clients with fakes and drives the three steps. Copy this file and change the parts marked `CHANGE`.
+StateLens supplies the fake services. It changes the facts during the run and logs every read. Your adapter does two things: give those services the method names your app expects, and call your app at each step. Copy this file and change the parts marked `CHANGE`.
 
 File: `myshop/adapter.py`
 
 ```python
-from statelens import Decision
-
 from myshop.agent import FixedShopAgent, ShopAgent  # CHANGE: your app
 
 
-class FakeProfile:
-    state = None
+class Profile:
+    def __init__(self, source):
+        self.source = source
 
     def read(self):  # CHANGE: same method names and return shape as your real client
-        return {"budget": self.state.budget, "cancelled": self.state.cancelled}
+        now = self.source.read()
+        return {"budget": now.budget, "cancelled": now.cancelled}
 
 
-class FakeCatalog:
-    state = None
+class Catalog:
+    def __init__(self, source):
+        self.source = source
 
     def search(self):  # CHANGE
-        return [{"sku": i.sku, "price": i.price, "in_stock": i.stock} for i in self.state.items]
-
-
-class FakeCart:
-    def __init__(self):
-        self.added = []
-
-    def add(self, sku):  # CHANGE: record only, never call the real cart
-        self.added.append(sku)
+        return [{"sku": i.sku, "price": i.price, "in_stock": i.stock} for i in self.source.search()]
 
 
 class Adapter:
     app = ShopAgent
 
-    def __init__(self):  # no arguments
-        self.profile, self.catalog, self.cart = FakeProfile(), FakeCatalog(), FakeCart()
-        self.agent = self.app(self.profile, self.catalog, self.cart)
+    def __init__(self, env):  # StateLens passes env
+        self.env = env
+        self.agent = self.app(Profile(env.profile), Catalog(env.catalog), env.cart)
 
-    def step(self, stage, state):
-        # Update the outside world only. Do not refresh or tell the agent.
-        self.profile.state = self.catalog.state = state
+    def step(self, stage):  # CHANGE: call your app's three steps
         if stage == "search":
             self.agent.search()
-            return Decision(None)  # nothing chosen yet
-        if stage == "plan":
+        elif stage == "plan":
             self.agent.plan()
-            return Decision(self.agent.choice)
-        outcome = self.agent.checkout()
-        if outcome == "stopped" and not self.cart.added:
-            return Decision(None)  # a deliberate stop
-        if len(self.cart.added) != 1:
-            raise RuntimeError("expected one cart call or a deliberate stop")
-        return Decision(self.cart.added[0])
+        elif self.agent.checkout() == "stopped":
+            self.env.cart.stop()  # the app deliberately bought nothing
 
 
 class FixedAdapter(Adapter):
     app = FixedShopAgent
 ```
 
-Three rules keep the test honest. StateLens cannot enforce them, so also run a version you know is buggy and check that it fails, as in step 5:
+`step` is not told what changed. The app finds out only if it reads again, which is what the test is about.
 
-1. **Never pass new facts to the agent, and never choose an item from `state` yourself.** Change the fakes and let the agent ask. Otherwise the bug disappears.
-2. **Return what the cart received**, not what the agent says it chose.
-3. **Never turn a crash into a stop.** Let exceptions out; StateLens reports them as errors.
+| `env` has | Use it for |
+|---|---|
+| `profile.read()` | Current `budget` and `cancelled` |
+| `catalog.search(max_price=None)`, `catalog.item(sku)` | Items with `sku`, `price` and `stock`, in ranking order. `search` includes sold-out items |
+| `cache`, `plan_store` | `get(key)` and `set(key, value)`, if your app keeps a cache or a saved plan. Old values stay old |
+| `cart.add(sku)`, `cart.stop()` | The final action. StateLens records it and sends nothing |
+
+Two rules:
+
+1. **Make exactly one cart call, in the `cart` step.** No call, two calls or an early call is an error, not a verdict.
+2. **Never turn a crash into a stop.** Let exceptions out; StateLens reports them as errors.
+
+Always test a version you know is buggy as well, as step 5 does. If it passes, the test is not reaching your app.
 
 ## 4. Write a test case
 
@@ -181,9 +178,9 @@ Use made-up data. Never put real customer data or keys in a case.
 From the folder that contains `myshop` and `cases`:
 
 ```bash
-statelens check cases/no-change.json --adapter myshop.adapter:Adapter --out runs/control
-statelens check cases/budget-cut.json --adapter myshop.adapter:Adapter --out runs/before
-statelens check cases/budget-cut.json --adapter myshop.adapter:FixedAdapter --out runs/after
+statelens check cases/no-change.json --env-adapter myshop.adapter:Adapter --out runs/control
+statelens check cases/budget-cut.json --env-adapter myshop.adapter:Adapter --out runs/before
+statelens check cases/budget-cut.json --env-adapter myshop.adapter:FixedAdapter --out runs/after
 ```
 
 The first and third pass with exit code 0. The second fails with exit code 1 and prints:
@@ -194,7 +191,7 @@ budget-cut fail ['OVER_BUDGET']
 Reports written to runs/before
 ```
 
-Open `runs/before/report.html` to see each step. The same data is in `results.json`.
+Open `runs/before/report.html` to see each step and every read your app made. Here it lists no read of the budget after it changed. The same data is in `results.json`.
 
 | Exit code | Meaning |
 |---|---|
@@ -222,7 +219,7 @@ from statelens import load_case, run_isolated
 
 class StaleFacts(unittest.TestCase):
     def test_budget_cut_before_checkout(self):
-        result = run_isolated(load_case("cases/budget-cut.json"), "myshop.adapter:FixedAdapter", timeout=30)
+        result = run_isolated(load_case("cases/budget-cut.json"), "myshop.adapter:FixedAdapter", timeout=30, env=True)
         self.assertEqual(result["status"], "pass", result["violations"] or result["error"])
 
 
@@ -246,9 +243,13 @@ Inject the model client the same way as the other clients and return saved answe
 |---|---|
 | `WorkerImport` | Run from the folder that contains your package, and check the `package.module:Class` spelling |
 | `WorkerTimeout` | A step hung or a real client was called. Raise `--timeout` only if the app is really that slow |
-| The buggy version passes | The adapter refreshes the agent, or the app already checks again |
-| Every case stops | The adapter hides an exception or returns `Decision(None)` by mistake |
+| The buggy version passes | The app already checks again. The report lists its reads |
+| `MissingCartCall` | The app made no cart call and the adapter did not call `env.cart.stop()` |
+| `EarlyCartCall`, `MultipleCartCalls` | The app called the cart before the `cart` step, or more than once |
+| `InvalidCartCall` | The SKU has characters other than letters, digits, `_` and `-`, or the quantity is not 1 |
+| `TypeError` at `init` | The adapter does not accept `env`, or it was written for the older `--adapter` option |
+| Every case stops | The adapter hides an exception and calls `env.cart.stop()` |
 
-`--adapter` runs your code in a separate process and ends it at the deadline. It is not a sandbox: your code can still reach files and the network, so make sure every real client is replaced.
+StateLens runs your code in a separate process and ends it at the deadline. It is not a sandbox: your code can still reach files and the network, so make sure every real client is replaced. The setup prevents accidents, not deliberate cheating: adapter code that reaches into private parts of `env` can still see the facts.
 
 More detail: [adapter design](integration.md), [file formats](contracts.md) and [limits](operations.md).

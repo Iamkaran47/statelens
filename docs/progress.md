@@ -19,6 +19,7 @@ Work on the completion plan of 25 December 2026, starting from the initial commi
 | F · Evaluation | `integrations/tool_cases/`, `--verify` | `python3 -m integrations.tool_agent`, then `--verify` | Scripted: original 5 of 12, guarded 12 of 12. Edited files are detected | Author-reviewed expectations. One live trial per tuning case, three per held-out case |
 | G · Report | `integrations/tool_report.py` | Chromium at 1100 and 390 px, keyboard | No page overflow, no network request, sections toggle by keyboard | One-minute reading target not tested with a person |
 | H · Release | README, docs, changelog, CI workflow | All workflow commands except runner setup, run locally. Tests also on Python 3.11 | Pass | The first remote run failed: an ignore rule had hidden 24 sample files. Fixed, then all three jobs passed |
+| Adapter without facts | `statelens/env.py`, results v4 schema | `tests/test_env.py`, `tests/test_guide.py` | The sample app gives the same verdict through both kinds of adapter on all 18 cases (12, then 18 pass). Cart misuse is an error even when the app hides it. A forged verdict is rejected | Same process, so deliberate cheating is possible. `export` and controlled reruns do not support it yet |
 
 ## Release status
 

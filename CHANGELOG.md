@@ -2,8 +2,10 @@
 
 ## Unreleased
 
+- Added `check --env-adapter`, `run_env` and results v4: StateLens owns the fake profile, catalog, cache, plan store and cart, logs every read itself and never gives the adapter the facts. Existing adapters and formats v1 to v3 are unchanged.
+- The integration guide now uses this adapter. Older-style reports say that reads were logged by the adapter's own doubles.
 - Added `--fail-on-fail` to `integrations.tool_agent`, so failing verdicts can block a CI job. The default exit code is unchanged.
-- Documented that adapters are trusted: they receive the current facts and supply the read log.
+- Documented that `--adapter` adapters are trusted: they receive the current facts and supply the read log.
 - Pinned the GitHub Actions to commit hashes.
 - Added the second live experiment: original 8, warned 18, guarded 23 of 24 runs. Without the 6 control runs that is 2, 12 and 17 of 18.
 - Added a prompt-only `warned` version, a second case set with path-independent timing, a recorded temperature and source hashes for live runs.

@@ -23,6 +23,7 @@ from pathlib import Path
 
 from . import _worker, evidence
 from .cases import Case, identifier, parse
+from .env import run_env
 from .evidence import Read
 from .runner import Decision, run
 
@@ -123,7 +124,10 @@ def _case_from(data: dict) -> Case:
 
 
 def _run_payload(payload):
-    return run(_case_from(payload["case"]), _worker.load(payload["factory"]), payload["name"],
+    case, factory = _case_from(payload["case"]), _worker.load(payload["factory"])
+    if payload["env"]:
+        return run_env(case, factory, payload["name"])
+    return run(case, factory, payload["name"],
                observe=payload["observe"])
 
 
@@ -153,11 +157,32 @@ class _Playback:
         return [Read(**r) for r in self._data["observations"]]
 
 
-def _recompute(data, case, name, observe):
+class _EnvPlayback:
+    """The same for a v4 run: repeats the worker's reads and its cart call on the parent's own cart."""
+
+    def __init__(self, env, data):
+        self._env, self._data = env, data
+        self._fail_at("init")
+
+    def _fail_at(self, stage):
+        error = self._data["error"]
+        if error and error["stage"] == stage:
+            raise type(identifier(error["type"]), (Exception,), {})()
+
+    def step(self, stage):
+        self._env._world.reads += [Read(**r) for r in self._data["observations"] if r["stage"] == stage]
+        action = self._data["action"]
+        if stage == "cart" and action:
+            self._env.cart.add(action["sku"]) if action["kind"] == "add" else self._env.cart.stop()
+        self._fail_at(stage)
+
+
+def _recompute(data, case, name, observe, env=False):
     """Rebuild the result from the worker's decisions and reads with this process's rules.
     Return None unless it matches what the worker claimed in every field."""
     try:
-        result = run(case, lambda: _Playback(data), name, observe=observe)
+        result = run_env(case, lambda e: _EnvPlayback(e, data), name) if env else \
+            run(case, lambda: _Playback(data), name, observe=observe)
         same = json.dumps(result, sort_keys=True) == json.dumps(data, sort_keys=True)
     except Exception:  # the data is untrusted: any surprise means it is unusable
         return None
@@ -174,19 +199,21 @@ def worker_failure(case: Case, name: str, kind: str) -> dict:
 
 
 def run_isolated(case: Case, factory: str, name="custom", *, timeout=DEFAULT_TIMEOUT,
-                 observe=True) -> dict:
+                 observe=True, env=False) -> dict:
     """Like `run`, but in a worker process that is gone when this returns.
 
     `factory` is an importable `package.module:name` that builds a fresh adapter with no arguments.
-    A completed run gives the same v1/v2 result as `run`. A worker that times out, dies or returns
+    With env=True it is an adapter for `run_env` instead, built with an Environment.
+    A completed run gives the same result as `run` (v1/v2) or `run_env` (v4). A worker that times out, dies or returns
     something unusable gives a v3 error result with unknown evidence, never a business verdict.
     """
     check_target(factory)
     identifier(name)
-    payload = {"case": _case_payload(case), "factory": factory, "name": name, "observe": bool(observe)}
+    payload = {"case": _case_payload(case), "factory": factory, "name": name, "observe": bool(observe),
+               "env": bool(env)}
     failure, data = run_worker(RUN_TARGET, payload, timeout=timeout)
     if failure is None:
-        result = _recompute(data, case, name, bool(observe))
+        result = _recompute(data, case, name, bool(observe), bool(env))
         if result is not None:
             return result
         failure = "WorkerOutput"

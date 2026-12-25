@@ -31,7 +31,7 @@ Then open `runs/quickstart/report.html` in a browser. It shows the budget droppi
 - **Some commands fail on purpose.** Exit code 1 means the agent under test made a wrong decision, which is what a failing example is meant to show. Exit code 2 means something broke. One command differs: `python3 -m integrations.tool_agent` measures an agent, so it exits 0 even when runs fail. Add `--fail-on-fail` to make it exit 1, for example in CI.
 - **Amounts are whole paise.** `500000` means ₹5,000.
 - **From a clone, use `python3 -m statelens`.** The shorter `statelens` command exists only after `pip install`.
-- **The scope is narrow.** Shopping decisions only, in rupees, one item per task, driven as search, then plan, then cart. Your app must be Python and let you swap its profile, catalog and cart clients for fakes. There are no LangChain or LangGraph adapters, and testing your own code with `--adapter` needs Linux, not Windows.
+- **The scope is narrow.** Shopping decisions only, in rupees, one item per task, driven as search, then plan, then cart. Your app must be Python and let you swap its profile, catalog and cart clients for fakes. There are no LangChain or LangGraph adapters, and testing your own code needs Linux, not Windows.
 
 ## Quickstart: reproduce one failure and its fix
 
@@ -88,7 +88,7 @@ Each row can be checked from a fresh clone with no key and no network. The live 
 - **The guard is helped by the test design.** Facts change only between model turns, so a check just before acting always sees the latest facts. A change that lands during the action itself is not tested and needs a check in the cart service.
 - **Only one wording of the prompt sentence was tried.** A better one may close the gap.
 - **A pass means any in-stock item within budget**, not the best-ranked one. In these saved live runs the stricter rule changes nothing: every passing proposal was also the best-ranked valid item.
-- **Your adapter is trusted.** The runner hands it the current facts so it can update your fakes, and it logs the reads itself. An adapter that uses those facts to choose an item passes without testing your app. Always include a version you know is buggy and check that it fails.
+- **Accidents are prevented, cheating is not.** With `--env-adapter` your adapter never receives the facts, but its code shares a process with them and could reach in on purpose. The older `--adapter` option hands it the facts and trusts it. Either way, include a version you know is buggy and check that it fails.
 - **The first experiment had flaws** that an independent review found: changes could miss a fast agent, and the plain agent was never warned. Its numbers are kept in [evaluation](docs/evaluation.md#three-separate-suites) with those weaknesses listed, and should not be quoted alone.
 
 No outside team has used the tool. See also [progress](docs/progress.md).
@@ -124,7 +124,7 @@ There is a lot of existing work, and StateLens has not been shown to be new or b
 None of the five documentation pages describes changing tool data between two tool calls of one task, or recording which version of the data each read returned. Offline replay and shopping sandboxes already exist, as the last rows show. StateLens packages four things for one narrow problem:
 
 1. **Facts change at a set point in the task**, including between two tool calls, and the same change replays every time.
-2. **Reads are logged by the fake tools**, with the data version each one returned. In your own adapter those fakes are your code, so the log is as reliable as they are. The agent's own account is kept separate and labelled as a claim.
+2. **Reads are logged by the fake tools**, with the data version each one returned. With `--env-adapter` StateLens owns those fakes; with the older `--adapter` they are your code. The agent's own account is kept separate and labelled as a claim.
 3. **The verdict is computed by code** from the action the cart received and the latest facts. No model grades the run.
 4. **Every model turn is recorded** and replays exactly, offline and without a key. A changed prompt or tool result is refused instead of matched to an old answer.
 
@@ -133,22 +133,23 @@ The cost is scope: it covers one domain (shopping) and four kinds of change. If 
 ## Test your own application
 
 ```bash
-python3 -m statelens check cases/budget-cut.json --adapter your_package.adapter:YourAdapter --timeout 30
+python3 -m statelens check cases/budget-cut.json --env-adapter your_package.adapter:YourAdapter --timeout 30
 ```
 
-This is the recommended path for your own adapter; the [step-by-step guide](docs/integrate-your-app.md) builds the adapter and the case file. After `pip install`, the shorter `statelens check ...` works too. `YourAdapter` is built with no arguments, so read any configuration inside it. Each case runs in its own process. When the deadline passes, startup included, the process and its process group are terminated and the run is recorded as `WorkerTimeout` with unknown evidence. The parent recomputes the verdict from the reported decisions. Exit codes are 0 pass, 1 business failure, 2 error.
+This is the recommended path for your own adapter; the [step-by-step guide](docs/integrate-your-app.md) builds the adapter and the case file. After `pip install`, the shorter `statelens check ...` works too. `YourAdapter` is given fake profile, catalog and cart services that StateLens owns. It is never told what changed, so your app learns of a change only by reading again, and every read is logged. Each case runs in its own process. When the deadline passes, startup included, the process and its process group are terminated and the run is recorded as `WorkerTimeout` with unknown evidence. The parent recomputes the verdict from the reported decisions. Exit codes are 0 pass, 1 business failure, 2 error.
 
 This needs a POSIX system and is tested on Linux only. It limits time. It is **not a sandbox**: adapter code can still use your files and network, and a descendant that starts its own session is not stopped.
 
-Create a trusted Python adapter with `step(stage, state)`. See [adapter design](docs/integration.md) before exposing any live client. You can use this pattern in your own tests.
+The same check inside your own tests:
 
 ```python
-from statelens import load_case, run
-from examples.adapter import MyAgent
+from statelens import load_case, run_isolated
 
-result = run(load_case("examples/budget-cut.json"), MyAgent, "my-agent")
+result = run_isolated(load_case("cases/budget-cut.json"), "your_package.adapter:YourAdapter", env=True)
 assert result["status"] == "pass", result
 ```
+
+The older `--adapter` option, where you write the fakes yourself, still works; see [adapter design](docs/integration.md).
 
 Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in examples are included in the sample adapter regression. Use sanitized inputs. The module runner and the optional `statelens` console entry point use the same commands. For development, `python3 -m pip install -e .` inside a virtual environment installs the library and entry point. Packaging may require access to build dependencies.
 
@@ -186,8 +187,8 @@ Run `python3 -m unittest discover -s tests -v` from the root. New JSON cases in 
 | Original, corrected | The step-based sample before and after its fix. File names, flags and classes also say `shipped` and `fixed` |
 | Reference strategies | Four fixed strategies that test the checker itself: `reuse`, `plan`, `budget`, `fresh`. The `--policy` option selects one; some documents call them reference strategies |
 | `original`, `warned`, `guarded` | Versions of the tool-calling sample: unchanged; with one prompt sentence about changing facts; with a code check before acting |
-| Captured, claimed, unknown | A read logged by the fake service (in your own adapter, by the fakes you wrote); what the agent says about itself; nothing was recorded |
-| Results v1, v2, v3 | Output formats. v1 holds the verdict, v2 adds captured reads, v3 adds runs whose worker process failed |
+| Captured, claimed, unknown | A read logged by the fake service (StateLens's own with `--env-adapter`, yours with `--adapter`); what the agent says about itself; nothing was recorded |
+| Results v1 to v4 | Output formats. v1 holds the verdict, v2 adds captured reads, v3 adds runs whose worker process failed, v4 is for adapters that use StateLens's own fake services |
 | Stage | One of the three points where facts can change: before `search`, `plan` or `cart` |
 | Paise | Amounts are whole paise; 100 paise is ₹1 |
 

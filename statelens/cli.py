@@ -19,9 +19,11 @@ def main(args=None):
     subject.add_argument("--policy", choices=POLICIES, help="built-in reference policy")
     subject.add_argument("--adapter", help="your adapter, package.module:name, built with no arguments. "
                          "Each case runs in its own process (POSIX)")
+    subject.add_argument("--env-adapter", help="recommended: your adapter, package.module:name, built with sources "
+                         "that StateLens owns and logs. Its step receives no facts")
     check.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT,
-                       help="seconds per case with --adapter, including startup (default %(default)g)")
-    check.add_argument("--name", default="custom", help="label for --adapter in reports")
+                       help="seconds per case with an adapter, including startup (default %(default)g)")
+    check.add_argument("--name", default="custom", help="label for your adapter in reports")
     check.add_argument("--out", default="runs/check")
     export = actions.add_parser("export", help="print a proposed regression test as a diff")
     export.add_argument("fixture", help="reviewed v1 case, relative to the project")
@@ -46,7 +48,7 @@ def main(args=None):
         return 0
     compare = opts.action == "demo"
     try:
-        adapter = None if compare else opts.adapter
+        adapter = None if compare else opts.env_adapter or opts.adapter
         if adapter:
             check_target(adapter)
             check_timeout(opts.timeout)
@@ -57,7 +59,8 @@ def main(args=None):
             raise ValueError("duplicate case id")
         results = []
         for policy in POLICIES if compare else [opts.name if adapter else opts.policy]:
-            group = [run_isolated(c, adapter, policy, timeout=opts.timeout) if adapter else
+            group = [run_isolated(c, adapter, policy, timeout=opts.timeout,
+                                  env=bool(opts.env_adapter)) if adapter else
                      run(c, lambda: Reference(policy), policy) for c in cases]
             results.extend(group)
             passed = sum(r["status"] == "pass" for r in group)

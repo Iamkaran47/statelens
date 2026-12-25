@@ -33,6 +33,7 @@ Repeated equal values still increment revisions in v1. No event deduplication is
 - `run(case, factory, name="custom")` takes a zero-argument factory and returns one result dictionary. Pass a class with a zero-argument constructor or a callable returning a fresh adapter. Case and name validation errors belong to the caller.
 - `step(stage, state) -> Decision` receives the immutable snapshot after that stage's updates. `state.items` is a tuple of items with sku, price and stock. `state.budget`, `state.cancelled` and `state.revision` describe the current source. Application code should see only what it requests through fake clients. The runner cannot enforce this: an adapter that chooses from `state` itself passes without exercising the application.
 - `Decision(sku, budget_rev=None, catalog_rev=None)`. None for the SKU is an explicit stop. Unknown evidence stays None. Numeric evidence is a snapshot number between zero and the current revision. The reference policies report which snapshot supplied each value. These fields are adapter assertions. They are not independently verified telemetry.
+- `run_env(case, factory, name="custom")` runs an adapter whose sources belong to StateLens and returns [results v4](#results-v4-sources-owned-by-statelens). `run_isolated(..., env=True)` does the same in a separate process. Prefer these for a new integration.
 - `statelens.report.save([result], folder)` writes `report.html` and `results.json`. A results file wraps a list of run dictionaries under `runs` with envelope version 1.
 
 ## Interpretation
@@ -81,7 +82,7 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 
 ## Results v3: isolated worker failures
 
-`run_isolated` and `check --adapter` return the same v1 or v2 result as `run` when the worker completes. When it gives no usable result, the run has `"version": 3`, `status` `error`, `error.stage` `worker`, an empty timeline, null observations and unknown evidence. An envelope containing such a run has version 3. Shape: [results v3 schema](../schemas/results.v3.schema.json). The v1 and v2 schemas are unchanged.
+`run_isolated` and `check --adapter` return the same v1 or v2 result as `run` (v4 for `run_env` adapters) when the worker completes. When it gives no usable result, the run has `"version": 3`, `status` `error`, `error.stage` `worker`, an empty timeline, null observations and unknown evidence. An envelope containing such a run has version 3. Shape: [results v3 schema](../schemas/results.v3.schema.json). The v1 and v2 schemas are unchanged.
 
 | `error.type` | Meaning |
 |---|---|
@@ -91,6 +92,39 @@ These labels state what the doubles saw. They are not causes. A stale read can b
 | `WorkerOutput` | The result was too large, not valid JSON, or did not match the parent's recomputation |
 
 `--timeout` accepts a finite number above 0 and up to 3600. Cleanup normally adds up to 1 second for a worker that ignores termination; allow 3 seconds. An exception inside the adapter is still reported at its own stage in v1 or v2.
+
+## Results v4: sources owned by StateLens
+
+`run_env(case, factory)` calls `factory(env)` once and then `step(stage)` for `search`, `plan` and `cart`. Neither receives the facts, and the return value of `step` is ignored. The command is `check --env-adapter package.module:name`. Adapters for `run` and `--adapter` are unaffected.
+
+| `env` member | Behaviour |
+|---|---|
+| `profile.read()` | Current `budget` and `cancelled` |
+| `catalog.search(max_price=None)` | Tuple of items (`sku`, `price`, `stock`) in ranking order, sold-out ones included |
+| `catalog.item(sku)` | One item or None |
+| `cache`, `plan_store` | `get(key)` returns a copy of the saved value or None. `set(key, value)` stores a copy with the revision at write time |
+| `cart.add(sku, quantity=1)`, `cart.stop()` | Records the call, sends nothing |
+
+No value returned to the application carries a revision. The sources refuse further use when the run ends.
+
+A run has `"version": 4` and differs from v2 as follows. Shape: [results v4 schema](../schemas/results.v4.schema.json). Earlier formats are unchanged, and a v4 envelope may contain them.
+
+- **`action`** is the one cart call: `{"kind": "add", "sku": "B"}` or `{"kind": "stop", "sku": null}`. It is null after an error. The verdict judges it against the facts at the cart stage.
+- **Timeline rows have no `decision`**, because the adapter makes no claim.
+- **`observations`** is always a list, also after an error. Reads made while the adapter was being built count as `search`, at revision 0.
+- **`evidence.capture`** is `harness`: StateLens logged the reads. In v2, `observed` means the adapter's own doubles did. An empty list therefore means that no source was read, not that nothing is known.
+
+| `error.type` | Meaning |
+|---|---|
+| `MissingCartCall` | No `add` or `stop` by the end of the cart stage |
+| `EarlyCartCall` | A cart call before the cart stage |
+| `MultipleCartCalls` | More than one cart call |
+| `InvalidCartCall` | A malformed SKU or a quantity other than 1 |
+| `TooManyReads` | More than 1,000 reads |
+
+These stay errors when the application catches the exception. A worker that gives no usable result is still reported as v3.
+
+**What this does not prevent.** Adapter code runs in the same process as the sources and can reach their private state on purpose. An application that gets facts from a client that was never replaced leaves no read. `export` and the controlled reruns below accept only the older adapters.
 
 ## Diagnosis v1: controlled reruns
 
