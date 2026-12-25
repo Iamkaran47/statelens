@@ -1,6 +1,53 @@
-# StateLens · local pilot
+# StateLens
 
-Test whether an agent proposes an eligible cart item after its inputs change. A local Python application can supply its decision logic via three synchronous callbacks. This folder includes a working test runner, deterministic fixtures, a sample report and a plan for testing adoption.
+[![checks](https://github.com/Iamkaran47/statelens/actions/workflows/checks.yml/badge.svg)](https://github.com/Iamkaran47/statelens/actions/workflows/checks.yml)
+
+StateLens tests whether a shopping agent still makes a valid decision when the budget, price, stock or order changes while it is working. It is a developer prototype: a local Python test runner with fixtures, reports and one live-model evaluation.
+
+## Why this exists
+
+An agent reads facts, plans, then acts. In between, the facts can change: the shopper lowers the budget, a price rises, an item sells out, the order is cancelled. If the agent acts on what it read earlier, it adds the wrong item to the cart, and nothing crashes.
+
+Ordinary tests miss this because they run the agent on inputs that stay fixed for the whole run. Research on agent memory points at the same gap: the [STALE benchmark](https://arxiv.org/abs/2605.06527) reports that a model recognising a fact as outdated does not mean it applies the update.
+
+StateLens makes that failure reproducible. It changes one fact at a chosen step, records what the agent actually read, checks the action the cart received against the latest facts, and saves the run so the same case can be rerun after a fix.
+
+## How it differs from existing tools
+
+Checked against each tool's public documentation on 25 December 2026. No head-to-head test has been run, and this is not a claim that these tools cannot be extended to do the same.
+
+| Tool | What it is built to check |
+|---|---|
+| [LangSmith and AgentEvals](https://docs.langchain.com/langsmith/trajectory-evals) | The sequence of tool calls against a reference, or by an LLM judge |
+| [DeepEval](https://deepeval.com/docs/metrics-tool-correctness) | Whether the expected tools were called, and task completion by an LLM judge |
+| [promptfoo](https://www.promptfoo.dev/docs/guides/trace-based-agent-evals/) | Tool order and arguments from recorded traces |
+| [Scenario](https://github.com/langwatch/scenario) | Simulated conversations, with an LLM judge and custom checks. Script steps can run any function between turns, so it is the closest |
+| [tau-bench](https://github.com/sierra-research/tau-bench) | A fixed benchmark of agents with tools and a simulated user |
+| [STALE](https://arxiv.org/abs/2605.06527) | Whether a model knows a remembered fact is outdated, in question form |
+
+None of those pages documents changing tool data between two tool calls of one task, or recording which version of the data each read returned. StateLens packages four things for that one problem:
+
+1. **Facts change at a set point in the task**, including between two tool calls, and the same change replays every time.
+2. **Reads are logged by the fake tools**, with the data version each one returned. The agent's own account is kept separate and labelled as a claim.
+3. **The verdict is computed by code** from the action the cart received and the latest facts. No model grades the run.
+4. **Every model turn is recorded** and replays exactly, offline and without a key. A changed prompt or tool result is refused instead of matched to an old answer.
+
+The cost is scope: it covers one domain (shopping) and four kinds of change. If one of the tools above plus a few assertions covers your case, use that.
+
+## Evidence
+
+Each row can be checked from a fresh clone with no key and no network.
+
+| Claim | Result | Check it |
+|---|---|---|
+| A real model acts on outdated facts | `openai/gpt-oss-20b` on Groq, 6 held-out cases, 3 trials each: the plain agent passed 9 of 18 runs | Reports in `sample/tool-agent-holdout/1` to `3`, one file per run under `runs/` |
+| Re-checking before acting fixes those runs | The guarded agent passed 18 of 18. Counting only runs where every planned change arrived: 3 of 12 and 16 of 16 | `python3 -m integrations.tool_agent --verify sample/tool-agent-holdout/1` recomputes the totals from the run files |
+| The live runs are real and repeatable | All 42 recorded live runs replay exactly | `python3 -m integrations.tool_agent --replay sample/tool-agent-holdout/1 --out runs/check` |
+| One command reproduces a bug and its fix | The original proposes an item over budget; the corrected version passes | `python3 -m integrations.shop_agent --demo` |
+| It works on code outside this repository | A separate small app is wired in and its bug is caught | [Integration guide](docs/integrate-your-app.md), followed step by step by `tests/test_guide.py` |
+| The checks pass on a clean machine | 171 tests on Python 3.11 and 3.12 | The badge above, or `python3 -m unittest discover -s tests` |
+
+What this does not show: one model, 12 cases written by the same author as the fix, and repeated trials that are not independent. No outside team has used it and nothing here is a general success rate. Full numbers and limits are in [evaluation](docs/evaluation.md#three-separate-suites) and [progress](docs/progress.md).
 
 **Testing your own app?** Follow [Test your own shopping agent](docs/integrate-your-app.md). It covers installation, a copyable adapter, writing cases and CI.
 
